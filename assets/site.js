@@ -26,13 +26,15 @@ const DOES = { d: 'Meldet sich öfter.', a: 'Jede an ihrem Tag.', e: 'Landet von
 const THOUGHTS = [];
 LISTS.forEach(([c, , shownOf, items]) => items.forEach(([t], i) => THOUGHTS.push({ t, c, more: i >= shownOf })));
 
-/** Writes the four lists, [less] lines shorter each: a small phone shows fewer. */
+/** Writes the four lists, two on each side of the head, [less] lines shorter
+ * each: a small phone shows fewer. */
 function writeLists(less = 0) {
-  $('#lists').innerHTML = LISTS.map(([c, name, most, items]) => {
+  const list = ([c, name, most, items]) => {
     let n = c === 'd' ? most : Math.max(2, most - less); if (items.length - n === 1) n++;     // one more takes no more room
     items.forEach(([t], k) => { THOUGHTS.find((x) => x.t === t).more = k >= n; });
-    return `<section class="${c}"><h3>${name}</h3><p>${DOES[c]}</p><ul>${items.slice(0, n).map(([t, w]) => `<li><span>${t}</span>${w ? `<small>${w}</small>` : ''}</li>`).join('')}${items.length > n ? `<li class="more"><span>und ${items.length - n} weitere</span></li>` : ''}</ul></section>`;
-  }).join('');
+    return `<section class="${c}"><h3>${name} <b>${items.length}</b></h3><p>${DOES[c]}</p><ul>${items.slice(0, n).map(([t, w]) => `<li><span>${t}</span>${w ? `<small>${w}</small>` : ''}</li>`).join('')}${items.length > n ? `<li class="more"><span>und ${items.length - n} weitere</span></li>` : ''}</ul></section>`;
+  };
+  $('#listsL').innerHTML = LISTS.slice(0, 2).map(list).join(''); $('#listsR').innerHTML = LISTS.slice(2).map(list).join('');
 }
 writeLists();
 {
@@ -137,18 +139,15 @@ const PHONES = new Map($$('.phone').map((el) => [el, buildPhone(el)]));
   PHONES.forEach((_, el) => eye.observe(el));
 }
 
-/** Turns a phone: its own pose, and towards the hand; [move] comes before the
- * turn, [top] is where what it stands in begins in the window. */
+/** Turns a phone: its own pose, and towards a hand that is on it; [move] comes
+ * before the turn, [top] is where what it stands in begins in the window. It
+ * keeps still otherwise: scrolling never makes it wobble (see handWarm). */
 function pose(el, t, dt, { rx = 0, ry = 0, rz = 0, hold = 1, move = '', scale = 1, turn = 0, top = 0 }) {
   const p = PHONES.get(el); let wx = 0, wy = 0;
   if (!STILL) {
-    wx = Math.sin(t * .7) * 1.3; wy = Math.sin(t * .53 + 1) * 2.2;
-    if (hand && hand.y < innerHeight) {
+    if (hand && handWarm) {
       const dx = (hand.x - p.x) / (p.w / 2), dy = (hand.y - top - p.y) / (p.h / 2);
-      // All of it with the hand on the phone, less the further away it is.
-      // One that rests for a while lets go: the phone turns back.
-      const near = handWarm / Math.max(1, Math.hypot(dx * .8, dy * .8)) ** .7;
-      wy += clamp(dx, -1.2, 1.2) * 17 * near; wx -= clamp(dy, -1.2, 1.2) * 11 * near;
+      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) { wy = dx * 17 * handWarm; wx = -dy * 11 * handWarm; }
     }
     const n = Math.min(3, dt);
     p.vx = (p.vx + (wx - p.rx) * .022 * n) * Math.pow(.84, n); p.vy = (p.vy + (wy - p.ry) * .022 * n) * Math.pow(.84, n);
@@ -163,7 +162,7 @@ function pose(el, t, dt, { rx = 0, ry = 0, rz = 0, hold = 1, move = '', scale = 
 // ---- state ----
 const hero = $('.hero'), phone = $('.hero-phone'), head = $('.head'), stage = $('.stage'), calm = $('.calm');
 const mini = $('#mini'), brain = $('#brain'), numC = $('#num');
-let large = [], targets = new Map(), awake = 0, P = 0, last = 0, home = { x: 0, y: 0 }, headTop = 0, stageW = 0, stageH = 0, pageW = 0, seenH = 0, lowFor = -1;
+let large = [], targets = new Map(), awake = 0, Q = 0, last = 0, sortBox = { S: 0, ox: 0, oy: 0 }, home = { x: 0, y: 0 }, headTop = 0, stageW = 0, stageH = 0, pageW = 0, seenH = 0, lowFor = -1;
 const brainP = new Painter(brain, { back: INK }), numP = new Painter(numC), PAD = 4;
 
 /** On a phone the browser's bars come and go. What stands still while you scroll
@@ -182,11 +181,22 @@ function readPlaces() {
   });
   holdH = canHold.offsetHeight; canFree = canPhone.offsetTop + canTxt.offsetHeight - 16; placesMore();
 }
+const pageWide = () => stage.offsetWidth, placeTop = (el) => el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
 function measure() {
   stageH = stage.offsetHeight; seenH = Math.min(stageH, innerHeight); lowFor = -1; lowEnd(innerHeight);
-  // As many lines as fit above the legend.
-  const lists = $('#lists');
-  for (let less = 0; less < 7; less++) { writeLists(less); if (lists.getBoundingClientRect().bottom - stage.getBoundingClientRect().top <= seenH - (innerWidth > 860 ? 20 : innerHeight > 600 ? 104 : 56)) break; }
+  // As many lines as fit: on a computer beside the head, on a phone above and
+  // below it, with enough room for it in between.
+  const [L, R] = $$('.side', calm), narrow = pageWide() < 860, from = narrow ? placeTop(L) : 84, end = seenH - (narrow ? 58 : 34);
+  const tall = (side) => { const all = $$('section', side).map((x) => x.getBoundingClientRect()); return Math.max(...all.map((b) => b.bottom)) - Math.min(...all.map((b) => b.top)); };
+  let mid = 0;
+  for (let less = 0; less < 7; less++) {
+    writeLists(less); mid = end - from - tall(L) - tall(R);
+    if (narrow ? mid >= Math.min(stage.offsetWidth * .8, seenH * .44) : Math.max(tall(L), tall(R)) <= end - from) break;
+  }
+  stage.style.setProperty('--mid', `${Math.max(0, mid)}px`);
+  const big = brainBox(stage.offsetWidth, seenH); sortBox = big;
+  if (narrow) { const S = Math.min(mid - 20, stage.offsetWidth * .84); sortBox = { S, ox: (stage.offsetWidth - S) / 2, oy: from + tall(L) + (mid - S) / 2 }; }
+  stage.style.setProperty('--s', `${big.S}px`);
   // Where each thought ends up: its line in the real list below the canvas.
   const s = stage.getBoundingClientRect(); targets = new Map();
   const spot = (li) => {
@@ -194,16 +204,18 @@ function measure() {
     return { x: b.left - s.left, y: b.top - s.top + b.height / 2, fs: parseFloat(getComputedStyle(li).fontSize) };
   };
   LISTS.forEach(([c, , , items]) => {
-    const lines = $$(`#lists .${c} li`), last = lines[lines.length - 1];
+    const lines = $$(`.calm .${c} li`), last = lines[lines.length - 1];
     items.forEach(([t], i) => targets.set(t, THOUGHTS.find((x) => x.t === t).more ? { ...spot(last), away: true } : spot(lines[i])));
   });
-  readPlaces(); drawWords();
+  brainBox0 = big; counted = ''; readPlaces(); drawWords();
 }
 
-/** Where the big brain sits on its stage. */
+/** Where the big brain sits on its stage: in the middle, with room for words on
+ * both sides (a phone: above and below). */
 function brainBox(w, h) {
-  const narrow = w < 860, S = narrow ? Math.min(w * .99, h * .633, (h - 325) * 1.055) : Math.min(w * .59, h * .907);
-  return { S, narrow, ox: narrow ? (w - S) / 2 : Math.max((w - S) / 2, Math.min(300, w - S - 30)), oy: narrow ? Math.max(h * .57 - S / 2, 216) : (h - S) / 2 + 34 };
+  const narrow = w < 860; if (narrow) { const S = Math.min(w * .99, h * .633, (h - 325) * 1.055); return { S, narrow, ox: (w - S) / 2, oy: Math.max(h * .57 - S / 2, 216) }; }
+  const side = $('#listsL'), S = Math.min(h * .78, h - 188, w - 2 * (side.offsetLeft + side.offsetWidth + 18));
+  return { S, narrow, ox: (w - S) / 2, oy: Math.max(112, 72 + (h - 72 - 66 - S) / 2) };
 }
 const floating = (p, t, noise) => (STILL ? [0, 0] : [Math.sin(t * p.s * 1.9 + p.p) * noise * (1 + p.r), Math.cos(t * p.s * 2.2 + p.q) * noise]);
 
@@ -258,15 +270,17 @@ const heroFilm = $('#heroFilm'), heroStatus = $('.status', phone);
 
 /** The thoughts are loose: a hand goes through them like through water, a
  * scroll makes them slosh, a tap makes a splash. Springs bring them back. */
-let splash = null, stirredBrain = 0, sloshed = 0;
+let splash = null, stirredBrain = 0, sloshed = 0, ghostX = 0, ghostY = 0;
+const ring = { x: 0, y: 0, by: '' };
 function stir(t, dt, top, S, ox, oy, narrow) {
   let at = hand && { x: hand.x, y: hand.y - top, vx: hand.vx, vy: hand.vy };
-  if (at && at.x > ox && at.x < ox + S && at.y > oy && at.y < oy + S) stirredBrain += Math.hypot(at.vx, at.vy);
-  // Nobody has touched them yet: something passes through by itself.
-  if (stirredBrain < 700 && (!at || Math.abs(at.vx) + Math.abs(at.vy) < .4)) {
-    const n = (t % 4.6) / 1.7;
-    if (n < 1) at = { x: ox + S * mix(-.1, 1.1, n), y: oy + S * (.5 + .3 * Math.sin(n * 5 + Math.floor(t / 4.6) * 2)), vx: S * .012, vy: 0 };
-  }
+  const on = at && inside((at.x - ox) / S, (at.y - oy) / S);
+  if (on) stirredBrain += Math.hypot(at.vx, at.vy);
+  // Nobody has touched them yet: the ring shows how, back and forth, and says so.
+  const c = t / 3.6, i = Math.floor(c), go = easeIO(clamp((c - i) * 3.6 / 2.5)), q = i % 2 ? 1 - go : go;
+  const x = ox + S * (.3 + .4 * q), y = oy + S * (.44 + .13 * Math.sin(q * 6.28)), vx = (x - ghostX) / dt, vy = (y - ghostY) / dt; ghostX = x; ghostY = y;
+  const show = stirredBrain < 700 && !on; if (show && Math.abs(vx) + Math.abs(vy) < 60) at = { x, y, vx, vy };
+  ring.by = show ? 'show' : on ? 'hand' : ''; if (ring.by) { ring.x = show ? x : hand.x; ring.y = show ? y : hand.y - top; }
   const n = Math.min(2, dt), R = narrow ? 92 : 170, speed = at ? Math.min(34, Math.hypot(at.vx, at.vy)) : 0, drag = Math.pow(.9, n);
   for (const p of large) {
     const x = ox + p.x * S + p.sx, y = oy + p.y * S + p.sy, w = p.w * S;
@@ -281,46 +295,71 @@ function stir(t, dt, top, S, ox, oy, narrow) {
       const dx = x + w / 2 - splash.x, dy = y - splash.y, e = Math.hypot(dx, dy) || 1, near = 1 - e / (S * .62);
       if (near > 0) { p.ux += dx / e * near * (18 + p.r * 16); p.uy += dy / e * near * (18 + p.r * 16); }
     }
-    p.uy -= sloshed * .035 * (.3 + p.r) * n;
+    p.uy -= sloshed * .035 * (.3 + p.r) * n * (1 - .8 * clamp(Q));
     p.ux = (p.ux - p.sx * .016 * n) * drag; p.uy = (p.uy - p.sy * .016 * n) * drag; p.sx += p.ux * n; p.sy += p.uy * n;
   }
   splash = null;
 }
 
 const chalk = tint(CHALK), orange = tint(ORANGE), ink = tint(INK), one = { x: 1, y: 1, w: 2, h: 2 }, whole = { x: 0, y: 0, w: N, h: N };
+/** The head and what comes out of it. Q is how far the sorting is, in lists: in
+ * 0–1 the urgent ones light up and fly to their list, in 1–2 the tasks, … What
+ * has its turn is orange, everything else steps back. */
 function drawBrain(t, dt) {
   const w = stageW, h = stageH; brainP.size(w, h);
-  if (P > .7) { if (!blank) { blank = true; brainP.clear(); } return; }     // the real lists have taken over
+  if (Q >= 4) { if (!blank) { blank = true; brainP.clear(); } count(4); return; }     // the real lists have taken over
   blank = false; brainP.clear();
-  const { S, ox, oy, narrow } = brainBox(w, seenH), d = brainP.d;
-  const noise = STILL ? 0 : mix(2.6, .4, clamp(P / .3)) * awake, open = clamp((P - .035) / .07), out = [];
-  if (!STILL) stir(t, P < .2 ? dt : dt * .5, stuck(head, stageH), S, ox, oy, narrow);
+  const from = brainBox0, z = easeIO(clamp(Q / .3)), S = mix(from.S, sortBox.S, z), ox = mix(from.ox, sortBox.ox, z), oy = mix(from.oy, sortBox.oy, z), all = S / from.S, d = brainP.d;
+  const noise = STILL ? 0 : mix(2.6, 1.2, clamp(Q)) * awake, dim = mix(1, .3, clamp(Q / .14)), over = [];
+  if (!STILL) stir(t, Q < .3 ? dt : dt * .5, stuck(head, stageH), S, ox, oy, from.narrow);
   const word = (it, k, x, y, c, a) => brainP.put(it, it.w / d * k, 0, 0, it.h / d * k, x - PAD / d * k, y - it.h / d * k / 2, c, a);
+  let landed = 0;
   for (const p of large) {
-    let x = ox + p.x * S, y = oy + p.y * S, a = p.a, it = p.pic, zoom = 1;
+    const q = Q - p.c; if (q >= 1) continue;
+    const lit = clamp(q / .16), goal = targets.get(p.th.t), hot = p.c === 0;
+    let x = ox + p.x * S, y = oy + p.y * S;
     const [fx, fy] = floating(p, t, noise); x += fx + p.sx; y += fy + p.sy;
-    const goal = p.main && targets.get(p.th.t);
-    if (goal) {
-      const k = easeIO(clamp((P - p.from) / .15)), fs = mix(p.fs * S, goal.fs, k);
-      x = mix(x, goal.x, k); y = mix(y, goal.y, k) - Math.sin(k * Math.PI) * 46 * (p.r - .3); a = mix(a, 1, k) * (goal.away ? 1 - clamp((k - .72) / .28) : 1);
-      if (k > .5) { it = p.end; zoom = fs / goal.fs; } else zoom = fs / (p.fs * S);
+    const k = q > 0 ? clamp((q - p.from) / (p.main ? .3 : .24)) : 0;
+    if (!k) {
+      const a = p.a && mix(p.a * (hot ? 1 : dim), 1, lit); if (!a) continue;
+      // On a phone the ones about to fly are too small to read: they grow first.
+      const zoom = p.main ? all * mix(1, Math.max(1, 13 / (p.fs * S)), lit) : all; x -= p.w * S * (zoom / all - 1) / 2;
+      if (hot || !lit) word(p.pic, all, x, y, hot ? orange : chalk, a); else { word(p.pic, all, x, y, chalk, a * (1 - lit)); word(p.pic, all, x, y, orange, a * lit); }
+      // Stirred ones light up and may fly out of the head, but not over the words
+      // beside it; those whose turn it is shine through it.
+      const far = Math.hypot(p.sx, p.sy), past = Math.max(0, ox - x, x + p.w * S - ox - S), out = clamp((far - 5) / 24) * clamp(1.4 - past / 40) * (1 - clamp(Q / .14)), up = Math.max(out, p.part === 1 ? lit : 0);
+      if (up) over.push([p.pic, zoom, x, y, lit || hot ? orange : chalk, up]);
+    } else if (p.main) {
+      // On its way: a little larger, so it can be read, in a bow to its line.
+      const small = Math.max(p.fs * S, 13), e = easeIO(k), fs = mix(small, goal.fs, e) * (1 + .3 * Math.sin(Math.PI * e)), late = e > .5;
+      const X = mix(x - p.w * S * (small / (p.fs * S) - 1) / 2, goal.x, e), Y = mix(y, goal.y, e) - Math.sin(e * Math.PI) * 60 * (p.r - .2), a = goal.away ? 1 - clamp((e - .75) / .25) : 1, white = clamp((k - .82) / .18);
+      const it = late ? p.end : p.pic, zoom = fs / (late ? goal.fs : p.fs * from.S);
+      if (white < 1) over.push([it, zoom, X, Y, orange, a * (1 - white)]); if (white) over.push([it, zoom, X, Y, chalk, a * white]);
+      if (k > .9) landed++;
     } else {
-      const k = p.part < .5 ? open : clamp((P - .06 - p.r * .2) / .1);
-      if (k >= 1) continue;
-      y += k * k * (40 + p.r * 120); a *= (1 - k) * (1 - .45 * open);
+      // The same thought a second and third time goes along and fades.
+      const e = k * k; over.push([p.pic, all * (1 - .25 * e), mix(x, goal.x, e * .55), mix(y, goal.y, e * .55), orange, (1 - k) * p.a]);
     }
-    const c = p.th.c === 'd' && P < p.from + .1 ? orange : chalk; word(it, zoom, x, y, c, a);
-    const far = Math.hypot(p.sx, p.sy); if (far > 5 && open < 1) out.push([it, zoom, x, y, c, clamp((far - 5) / 24) * (1 - open)]);
   }
-  brainP.draw(0); if (open >= 1) return;
-  // Seen through the brain at first: ink lies on everything around its lines.
-  // Then it goes, and they fall out.
-  const cover = (it, x, y, W, H) => { if (W > 0 && H > 0) brainP.put(it, W, 0, 0, H, x, y, ink, 1 - open); };
+  count(Math.floor(Q), landed);
+  brainP.draw(0);
+  // Seen through the brain: ink lies on everything around its lines.
+  const cover = (it, x, y, W, H) => { if (W > 0 && H > 0) brainP.put(it, W, 0, 0, H, x, y, ink, 1); };
   cover(whole, ox, oy, S, S); cover(one, 0, 0, w, oy); cover(one, 0, oy + S, w, h - oy - S); cover(one, 0, oy, ox, S); cover(one, ox + S, oy, w - ox - S, S);
   brainP.draw(1);
-  // Stirred ones light up, and may fly out of the head.
-  for (const o of out) word(...o);
+  for (const o of over) word(...o);
   brainP.draw(0);
+}
+let brainBox0 = sortBox, counted = '';
+/** What the lists say: list [at] has [landed] of its thoughts, those before all. */
+function count(at, landed = 0) {
+  const key = `${at} ${landed} ${Q > .04}`; if (key === counted) return; counted = key;
+  let left = 27;
+  LISTS.forEach(([c, , , items], i) => {
+    const el = $(`.calm .${c}`), n = i < at ? items.length : i === at ? landed : 0; left -= n;
+    $('h3 b', el).textContent = n; el.classList.toggle('now', i === at && Q > .04); el.classList.toggle('was', i < at);
+  });
+  leftB.textContent = left;
 }
 
 // ---- the number made of specks: a hand sends them flying; wiped through
@@ -407,32 +446,39 @@ function drawNum(t, ms) {
   if (stirred > w * 1.15) wipeAway(ms);
 }
 addEventListener('pointermove', (e) => {
+  // After scrolling the browser reports the resting mouse once more.
+  if (hand && e.clientX === hand.x && e.clientY === hand.y) return;
   hand = { x: e.clientX, y: e.clientY, vx: hand ? clamp(e.clientX - hand.x, -40, 40) : 0, vy: hand ? clamp(e.clientY - hand.y, -40, 40) : 0, way: hand ? hand.way + Math.min(90, Math.hypot(e.clientX - hand.x, e.clientY - hand.y)) : 0, at: performance.now() };
 }, { passive: true });
 document.addEventListener('pointerleave', () => { hand = null; });
 numBox.addEventListener('click', () => wipeAway(performance.now()));
 
 // ---- numbers and letters that decode ----
-const specs = $$('[data-s]').map((el) => ({ el, t: el.textContent, end: 0 }));
+const specs = $$('[data-s]').map((el) => ({ el, n: +el.dataset.s, parts: [...el.children].map((x) => [x, x.textContent]), end: 0 }));
 /** The first [told] lines are there; a new one spells itself out. */
 function decode(now, told) {
-  for (const [i, s] of specs.entries()) {
-    const on = i < told; if (on !== !!s.end) { s.end = on ? now + 480 : 0; s.el.style.opacity = on ? 1 : 0; }
-    if (!on) continue;
+  for (const s of specs) {
+    const on = s.n < told; if (on !== !!s.end) { s.end = on ? now + 480 : 0; s.el.classList.toggle('on', on); }
+    s.el.classList.toggle('last', s.n === told - 1); if (!on) continue;
     const left = clamp((s.end - now) / 480);
-    if (left > 0 && !STILL) s.el.textContent = [...s.t].map((c, n) => (c === ' ' || n / s.t.length < 1 - left ? c : 'aeimnorstu27'[(Math.random() * 12) | 0])).join('');
-    else if (s.el.textContent !== s.t) s.el.textContent = s.t;
+    for (const [el, t] of s.parts) {
+      const say = left > 0 && !STILL ? [...t].map((c, n) => (c === ' ' || n / t.length < 1 - left ? c : (t.length < 3 ? '0123456789' : 'aeimnorstu')[(Math.random() * 10) | 0])).join('') : t;
+      if (el.textContent !== say) el.textContent = say;
+    }
   }
 }
 
 // ---- one loop for everything that moves ----
-const stirHint = $('#stir'), wheel = $$('.wheel li'), leftB = $('#left'), leftP = $('.left'), specBox = $('#spec'), wheelBox = $('.wheel');
+const stirHint = $('#stir'), wheel = $$('.wheel li'), leftB = $('#left'), specBox = $('#spec'), wheelBox = $('.wheel');
 const split = $('.split'), la = $('.split .a'), lb = $('.split .b');
-let start = 0, lastSort = '', lastY = scrollY, leftN = 27;
+let start = 0, lastSort = '', lastY = scrollY, scrolledAt = 0;
 function frame(ms) {
   if (!start) start = ms;
   const t = ms / 1000, y = scrollY, vh = innerHeight, dt60 = Math.min(3, (ms - last) / 16.7 || 1);
-  lowEnd(vh); handWarm = hand ? 1 - clamp((ms - hand.at - 1100) / 900) : 0; let through = true; sloshed = clamp(y - lastY, -70, 70); lastY = y;
+  lowEnd(vh); if (y !== lastY) scrolledAt = ms;
+  // How much a hand counts for the phones: it has to move itself, a page that
+  // scrolls below it is no hand; one that rests lets go.
+  handWarm = hand && hand.at > scrolledAt + 60 ? 1 - clamp((ms - hand.at - 1100) / 900) : 0; let through = true; sloshed = clamp(y - lastY, -70, 70); lastY = y;
   if (y < headTop + 4) through = dive(y, vh, t, dt60);
   else if (!STILL) { phone.style.visibility = 'hidden'; brain.style.opacity = 1; }
   // The first phone's film runs while there is something to see of it.
@@ -448,27 +494,22 @@ function frame(ms) {
   }
   const hTop = headTop - y, hH = placeOf(head).h;
   if (hTop < vh && hTop + hH > 0) {
-    // First the chaos is alone, to play with. Scrolling tells what kind of
-    // day it is, line by line; a little more starts it, then it sorts by itself in two seconds; scrolling on makes it
-    // faster, going back up brings the chaos back.
-    const stay = STILL ? 0 : vh * .76;
-    const raw = clamp((-hTop - stay) / (hH - stageH - stay)), dt = Math.min(.05, (ms - last) / 1000);
-    if (STILL) P = raw > .04 ? 1 : 0;
-    else if (raw > .03) P = Math.min(1, Math.max(P + dt * (P < .74 ? .33 : 1), raw * 1.15));
-    else P = Math.max(raw, P - dt * 1.1);
+    // First the chaos is alone, to play with, and scrolling tells what kind of
+    // day it is, line by line. Then it is sorted, one list after the other, as
+    // far as you scroll; never faster than one can watch.
+    const run = hH - stageH, narrow = pageW < 860, stay = run * (narrow ? .3 : .25), dt = Math.min(.05, (ms - last) / 1000);
+    const to = STILL ? (-hTop > vh * .3 ? 4.2 : 0) : clamp((-hTop - stay) / (run * .15), 0, 4.2);
+    Q = STILL ? to : Q + clamp((to - Q) * (1 - Math.pow(.86, dt60)), -dt * 2.4, dt * 1.1);
+    if (Math.abs(to - Q) < .002) Q = to;
     const there = STILL ? hTop < vh * .45 : through;
     awake = there ? Math.min(1, awake + dt * 2.2) : 0;
-    if (there) drawBrain(t, dt60);
-    stirHint.style.opacity = there && !STILL && stirredBrain < 700 ? 1 - clamp((P - .02) / .06) : 0;
-    decode(ms, !there ? 0 : STILL ? specs.length : Math.floor((-hTop / vh - .01) / .1));
-    const left = Math.round(27 * (1 - clamp((P - .12) / .46)));
-    if (left !== leftN) leftB.textContent = leftN = left;
-    const st = P < .12 ? 0 : P < .6 ? 1 : 2;
-    wheel.forEach((w, i) => w.classList.toggle('on', i === st));
-    specBox.style.opacity = there ? 1 - clamp((P - .08) / .08) : 0; wheelBox.style.opacity = there ? 1 : 0;
-    leftP.style.opacity = clamp((P - .1) / .05) * (1 - clamp((P - .6) / .05));
-    const key = [P > .16, P > .64, P > .58].join();
-    if (key !== lastSort) { lastSort = key; calm.classList.toggle('sorting', P > .16); calm.classList.toggle('set', P > .64); calm.classList.toggle('on', P > .58); }
+    if (there) drawBrain(t, dt60); else { Q = 0; count(0); }      // back on the phone's screen: nothing is sorted
+    const chaos = there ? 1 - clamp((Q - .02) / .08) : 0;
+    stirHint.style.opacity = STILL || !ring.by ? 0 : chaos; if (chaos && !STILL) { stirHint.classList.toggle('told', ring.by === 'hand'); stirHint.style.transform = `translate(${ring.x.toFixed(1)}px, ${ring.y.toFixed(1)}px)`; }
+    decode(ms, !there ? 0 : STILL ? 6 : Math.floor((-hTop / stay - .01) / .145));
+    const st = Q < .04 ? 0 : Q < 3.95 ? 1 : 2; specBox.style.opacity = chaos; wheelBox.style.opacity = there ? 1 : 0;
+    const key = `${st} ${Q >= 4}`;
+    if (key !== lastSort) { lastSort = key; wheel.forEach((w, i) => w.classList.toggle('on', i === st)); stage.classList.toggle('sorting', st === 1); calm.classList.toggle('on', st > 0); calm.classList.toggle('set', st === 2); }
   }
   drawCan(vh, t, dt60); drawMore(t, ms, vh, dt60);
   if (hand) { const slower = Math.pow(.8, dt60); hand.vx *= slower; hand.vy *= slower; }
@@ -506,7 +547,7 @@ const films = $$('video', canScreen), canItems = $$('li', canList), canDots = $$
 let canAt = -1;
 const load = (i) => { const v = films[i]; if (!v || v.dataset.there) return; v.dataset.there = 1; v.poster = film(v.dataset.k, 'jpg'); v.src = film(v.dataset.k, 'mp4'); };
 function showCan(i) {
-  if (i === canAt) return; const was = films[canAt]; if (was) PHONES.get(canPhone).vy += (i > canAt ? -2.6 : 2.6) * (pageW <= 860 ? .45 : 1); canAt = i;
+  if (i === canAt) return; const was = films[canAt]; canAt = i;
   load(i); load(i + 1);
   canItems.forEach((li, n) => { li.classList.toggle('on', n === i); $('button', li).setAttribute('aria-expanded', n === i); });
   canDots.forEach((d, n) => d.classList.toggle('on', n <= i)); canHold.classList.toggle('first', i === 0);
@@ -555,11 +596,11 @@ const there = new Promise((ok) => document.addEventListener('DOMContentLoaded', 
 Promise.all([there, ...[400, 600, 800].map((w) => document.fonts.load(`${w} 20px "Atkinson Hyperlegible Next"`))]).finally(() => {
   large = fillBrain(innerWidth < 860 ? 32 : 38);
   // One of each thing the app can take becomes its line; the rest fades.
-  const order = ['d', 'e', 'k', 'a']; const seen = new Set();
-  [...large].sort((a, b) => b.fs - a.fs).forEach((p) => { if (p.part === 1 && !seen.has(p.th.t)) { seen.add(p.th.t); p.main = true; p.from = .12 + order.indexOf(p.th.c) * .085 + p.r * .06; } });
+  const seen = new Set(), turn = (p) => { const c = LISTS.findIndex((l) => l[0] === p.th.c), all = LISTS[c][3]; p.c = c; p.from = p.main ? .18 + .5 * all.findIndex(([t]) => t === p.th.t) / (all.length - 1) : .22 + p.r * .5; };
+  [...large].sort((a, b) => b.fs - a.fs).forEach((p) => { if (p.part === 1 && !seen.has(p.th.t)) { seen.add(p.th.t); p.main = true; } });
   // Any thought that found no room starts from the middle of the head.
-  THOUGHTS.forEach((th) => { if (!seen.has(th.t)) large.push({ th, w8: 600, fs: .02, x: .45, y: .5, w: .1, part: 1, a: 0, p: 0, q: 0, s: 1, r: .5, main: true, from: .3 }); });
-  large.forEach((p) => { p.sx = p.sy = p.ux = p.uy = 0; });
+  THOUGHTS.forEach((th) => { if (!seen.has(th.t)) large.push({ th, w8: 600, fs: .02, x: .45, y: .5, w: .1, part: 1, a: 0, p: 0, q: 0, s: 1, r: .5, main: true }); });
+  large.forEach((p) => { turn(p); p.sx = p.sy = p.ux = p.uy = 0; });
   measure(); makeSpecks('21'); measureMore(); requestAnimationFrame(frame);
   // A line more somewhere, and everything below it is elsewhere.
   new ResizeObserver(() => readPlaces()).observe($('main'));

@@ -30,7 +30,6 @@ function ringUp(rows, tight = false, at = rows[0]?.[0] ?? '8:00') {
       if (art) { const a = ARTS.indexOf(art), i = document.createElement('i'); i.style.backgroundPosition = `${(a % 7) / 6 * 100}% ${((a / 7) | 0) / (Math.ceil(ARTS.length / 7) - 1) * 100}%`; n.append(i); }
       pile.append(n); clock.textContent = time;
       if (tight || i) ownCenter = tight ? 150 + i * 62 : 275;    // on a phone the camera goes along
-      PHONES.get(ownPhone).vy += i % 2 ? -1.1 : 1.1;        // it buzzes
     };
     if (STILL) come(); else ringing.push(setTimeout(come, 450 + i * (tight ? 560 : 1250)));
   });
@@ -77,13 +76,11 @@ function ask(to) {
   qBox.classList.toggle('done', step === QUESTIONS.length - 1); $('#qText').textContent = s.q; writeStep(); s.show(); s.warm && warm(s.warm());
   // It comes in from where you are scrolling to.
   if (!STILL && down) qBox.animate([{ transform: `translateY(${down * 52}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
-  PHONES.get(ownPhone).vy += down * (pageW <= 860 ? 1 : 2.2);
 }
 picks.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const s = QUESTIONS[step], i = +b.dataset.i, place = [...$$('button', picks)].indexOf(b); s.pick(i); writeStep(); s.show();
   const again = $$('button', picks)[place]; again.focus({ preventScroll: true });
   if (!STILL) (again.closest('.dial') ? $('b', picks) : again).animate([{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' });
-  PHONES.get(ownPhone).vy += pageW <= 860 ? .8 : 1.8;
 });
 // A piece of the bar leads to its question, for whoever doesn't want to scroll.
 $$('#qBar button').forEach((b, i) => b.addEventListener('click', () => { const p = placeOf(own); scrollTo({ top: p.top + (i + .3) / QUESTIONS.length * (p.h - quizH), behavior: 'instant' }); }));
@@ -274,7 +271,7 @@ function placeFace() {
   faceP.sheet(0, sheet([dotPic, shade], 4000));
   path.forEach((li, i) => {
     li.style.setProperty('--fx', `${narrow ? 0 : Math.round(cover.cx - list.offsetLeft - $('h3', li).offsetWidth / 2)}px`);
-    li.style.setProperty('--fy', `${Math.round(cover.cy - list.offsetTop - (narrow ? 30 : i * parseFloat(getComputedStyle(list).getPropertyValue('--row')) + 30))}px`);
+    li.style.setProperty('--fy', `${Math.round(cover.cy - list.offsetTop - (narrow ? 30 : li.offsetTop + 30))}px`);
   });
 }
 let meAt = -1, together = 0, flow = 0;
