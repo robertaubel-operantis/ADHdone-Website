@@ -14,7 +14,7 @@ const LOOKS2 = [['Hell', 'light'], ['Dunkel', 'dark']], NEEDS = ['Meds', 'Trinke
 const own = $('.own'), ownPhone = $('#ownPhone'), ownScreen = $('#ownScreen'), ownShow = $('#ownShow'), lock = $('#lock'), pile = $('#pile'), clock = $('#lockClock');
 const picks = $('#picks'), qBox = $('#q'), qHint = $('#qHint'), quiz = $('.quiz');
 const half = (i) => { const m = 16 * 60 + i * 30; return `${(m / 60) | 0}${m % 60 ? ':30' : ''}`; };
-const evening = () => [EVENINGS[my.evening], 'Wäsche waschen', `Für heute Abend gedacht.${[' Passt es jetzt?', ' Klappt’s jetzt?', ''][my.tone]}`, 'laundry-3'];
+const evening = () => [EVENINGS[my.evening], 'Wäsche waschen', EVENING_SAYS[TONES[my.tone][1]], 'laundry-3'];
 const looks = () => LOOKS2[my.look][1], calendarPic = () => `own-${looks()}-${COLORS[my.work][1]}`, tasksPic = () => `own-${looks()}-${my.needs.join('')}`;
 
 let ringing = [], picture = null, ownCenter = 0, ownY = 0, ownTop = 0, quizH = 0, step = 0, shownOnce = false;
