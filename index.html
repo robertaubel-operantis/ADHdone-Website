@@ -2,65 +2,246 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ADHDone</title>
-<link rel="icon" href="logo.png">
-<style>
-:root {
-  --bg: #f2f2f7; --card: #ffffff; --text: #1c1c1e; --muted: #6c6c70;
-  --line: #d1d1d6; --accent: #2f6cc0; --button: #1c1c1e; --button-text: #fff;
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #000000; --card: #1c1c1e; --text: #f2f2f7; --muted: #98989f;
-    --line: #38383a; --accent: #4f8fe6; --button: #f2f2f7; --button-text: #000;
-  }
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0; background: var(--bg); color: var(--text);
-  font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  /* Long German words ("Datenschutzerklärung") break instead of overflowing. */
-  overflow-wrap: break-word; hyphens: auto;
-}
-main { max-width: 680px; margin: 0 auto; padding: 40px 16px 24px; }
-.card { background: var(--card); border-radius: 18px; padding: 24px 20px; }
-.hero { text-align: center; padding-top: 24px; }
-.hero img { width: 96px; height: 96px; border-radius: 22px; }
-h1 { font-size: 30px; line-height: 1.2; margin: 18px 0 6px; letter-spacing: -0.4px; }
-.card h1 { font-size: 24px; margin-top: 0; }
-h2 { font-size: 20px; margin: 28px 0 6px; }
-h3 { font-size: 17px; margin: 18px 0 4px; }
-p, li { margin: 0 0 10px; }
-ul { padding-left: 20px; margin: 0 0 10px; }
-.lead { color: var(--muted); font-size: 19px; margin-bottom: 26px; }
-.button {
-  display: inline-block; background: var(--button); color: var(--button-text);
-  text-decoration: none; font-weight: 600; padding: 14px 26px; border-radius: 14px;
-}
-.features { text-align: left; margin: 30px 0 0; }
-footer { text-align: center; color: var(--muted); font-size: 14px; padding: 28px 0 40px; }
-footer a, .back { color: var(--muted); }
-a { color: var(--accent); }
-.back { display: inline-block; margin-bottom: 14px; font-size: 15px; }
-</style>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0B0C">
+<title>ADHDone: Die To-do-App für Köpfe mit ADHS</title>
+<meta name="description" content="Zu viel im Kopf? Red einfach drauflos. ADHDone macht Listen draus und erinnert dich dran. Jetzt als Beta fürs iPhone.">
+<link rel="canonical" href="https://adhdone.de/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_DE">
+<meta property="og:url" content="https://adhdone.de/">
+<meta property="og:title" content="ADHDone: Die To-do-App für Köpfe mit ADHS">
+<meta property="og:description" content="Zu viel im Kopf? Red einfach drauflos. ADHDone macht Listen draus und erinnert dich dran.">
+<meta property="og:image" content="https://adhdone.de/logo.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Crect width='48' height='48' rx='11' fill='%230B0B0C'/%3E%3Cg fill='none' stroke-width='5' stroke-linecap='round' stroke='%23F2EFEA'%3E%3Cpath stroke='%23FF9F0A' d='M27.5 8.9A15.5 15.5 0 0 1 39.1 20.5'/%3E%3Cpath d='M39.1 27.5A15.5 15.5 0 0 1 27.5 39.1M20.5 39.1A15.5 15.5 0 0 1 8.9 27.5'/%3E%3Cpath stroke='%23777' d='M8.9 20.5A15.5 15.5 0 0 1 20.5 8.9'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/atkinson-hyperlegible-next-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 1024 1024">
+      <g fill="none" stroke-width="72" stroke-linecap="round">
+        <path d="M572.7 199.8A318 318 0 0 1 824.2 451.3" stroke="#FF9F0A"/>
+        <path d="M824.2 572.7A318 318 0 0 1 572.7 824.2M451.3 824.2A318 318 0 0 1 199.8 572.7" stroke="currentColor"/>
+        <path d="M199.8 451.3A318 318 0 0 1 451.3 199.8" stroke="#55524D"/>
+      </g>
+      <g transform="translate(512 512) scale(17) translate(-12 -11.6)" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 18V5M17.598 6.5A3 3 0 1 0 12 5a3 3 0 1 0-5.598 1.5M17.997 5.125a4 4 0 0 1 2.526 5.77M18 18a4 4 0 0 0 2-7.464M19.967 17.483A4 4 0 1 1 12 18a4 4 0 1 1-7.967-.517M6 18a4 4 0 0 1-2-7.464M6.003 5.125a4 4 0 0 0-2.526 5.77"/>
+      </g>
+    </symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+    <symbol id="i-bars" viewBox="0 0 66 13">
+      <g fill="currentColor"><rect y="8" width="3" height="4.5" rx="1"/><rect x="4.6" y="5.7" width="3" height="6.8" rx="1"/><rect x="9.2" y="3.3" width="3" height="9.2" rx="1"/><rect x="13.8" y=".8" width="3" height="11.7" rx="1"/><circle cx="29.5" cy="10.9" r="1.7"/><rect x="43" y="2.4" width="15.6" height="8.2" rx="2.2"/><rect x="62.6" y="4.6" width="1.6" height="3.8" rx=".8" opacity=".5"/></g>
+      <g fill="none" stroke="currentColor" stroke-linecap="round"><path stroke-width="2.1" d="M25.4 7.7a5.8 5.8 0 0 1 8.2 0M22.3 4.6a10.2 10.2 0 0 1 14.4 0"/><rect x="41.2" y=".7" width="19.4" height="11.6" rx="3.7" stroke-width="1" opacity=".45"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#mitmachen">Zum Beta-Test springen</a>
+
+<header class="top">
+  <a class="brand" href="#start"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg><b>ADHDone</b></a>
+  <span class="claim">Die To-do-App für Köpfe mit ADHS</span>
+  <a class="btn" id="betaTop" href="https://testflight.apple.com/join/teUfGQr9">Beta testen</a>
+</header>
+
 <main>
-<div class="hero">
-  <img src="logo.png" alt="ADHDone Logo">
-  <h1>ADHDone</h1>
-  <p class="lead">Gedanken festhalten, nichts vergessen.<br>Die Aufgaben-App für ein Leben mit ADHS.</p>
-  <p class="lead">Der Test startet bald.</p>
-</div>
-<div class="card features">
-  <p><strong>Erfassen in Sekunden:</strong> einfach sagen oder tippen, die App macht einzelne Aufgaben daraus.</p>
-  <p><strong>Erinnert dich von selbst:</strong> eine Intelligenz im Hintergrund denkt mit, du musst dir nichts merken.</p>
-  <p><strong>Meds, Einkauf, Fokus und Buddy:</strong> alles an einem Ort, ganz nach dir eingestellt.</p>
-</div>
+<section class="hero" id="start">
+  <div class="frame">
+    <i class="v v1"></i><i class="v v2"></i>
+    <p class="lab l1">Dienstag, 7:42 Uhr</p>
+    <p class="lab l2">Ab iPhone XS und XR, bald auch Android</p>
+    <p class="lab l3">Auf Deutsch und Englisch</p>
+
+    <div class="name">
+      <p class="lead">Zu viel im Kopf? Sag’s einfach.</p>
+      <h1>ADHDone</h1>
+      <div class="pieces" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+    </div>
+
+    <div class="num" aria-hidden="true">
+      <canvas id="num"></canvas>
+      <p>So viel im Kopf.<br>Und noch kein Kaffee.</p>
+    </div>
+    <p class="say">Red einfach drauflos.<br>Die App macht Listen draus<br>und erinnert dich dran.</p>
+
+    <div class="phone hero-phone" aria-hidden="true">
+      <div class="screen dark">
+        <canvas id="mini"></canvas>
+        <video id="heroFilm" muted playsinline loop preload="auto"></video>
+        <div class="status"><span>7:42</span><span class="isl"></span><svg class="bars"><use href="#i-bars"/></svg></div>
+      </div>
+    </div>
+
+    <div class="band">
+      <b id="count">21</b><span class="bl">Gedanken im Kopf</span>
+      <div class="tape" aria-hidden="true"><div id="tape"></div></div>
+    </div>
+
+    <div class="under"><span>Raus damit.</span><span>Scroll mal, dann wird’s ruhiger <svg class="i"><use href="#i-down"/></svg></span></div>
+    <h2 class="split"><span class="a">Raus aus dem Kopf.</span> <span class="b">Bevor es wieder weg ist.</span></h2>
+  </div>
+</section>
+
+<section class="head" id="kopf" aria-label="27 Gedanken werden sortiert">
+  <div class="stage">
+    <canvas id="brain" aria-hidden="true"></canvas>
+    <div class="spec" id="spec">
+      <p><b data-s>Ein normaler Dienstag</b></p>
+      <p data-s>27 Gedanken</p>
+      <p data-s>3 davon dringend</p>
+      <p data-s>7 Termine</p>
+      <p data-s>8 Sachen für den Einkauf</p>
+      <p data-s>0 aufgeschrieben</p>
+    </div>
+    <ol class="wheel" aria-hidden="true"><li>Chaos</li><li>Sortieren</li><li>Ruhe</li></ol>
+    <p class="stir" id="stir" aria-hidden="true">Rühr mal um.</p>
+    <p class="left" aria-hidden="true">noch <b id="left">27</b> im Kopf</p>
+    <div class="calm">
+      <h2><span>Die App ordnet das.</span> <span>Und erinnert dich dran.</span></h2>
+      <div class="lists" id="lists"></div>
+    </div>
+  </div>
+</section>
+
+<section class="can" id="alles" aria-labelledby="canH">
+  <div class="hold">
+    <h2 id="canH">Das kann die App alles.</h2>
+    <div class="txt">
+      <ol id="canList"></ol>
+      <p class="dots" aria-hidden="true" id="canDots"></p>
+      <p class="also">Und noch: ein Widget für den Homescreen, die Aktionstaste, Aufgaben, die von selbst wiederkommen, und ein dunkler Modus.</p>
+    </div>
+    <div class="show">
+      <p class="showhead" aria-hidden="true"><span id="canN"></span><span id="canGesture"></span></p>
+      <div class="phone big">
+        <div class="screen paper" id="canScreen">
+          <div class="status" aria-hidden="true"><span>9:41</span><span class="isl"></span><svg class="bars"><use href="#i-bars"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<p class="also after">Und noch: ein Widget für den Homescreen, die Aktionstaste, Aufgaben, die von selbst wiederkommen, und ein dunkler Modus.</p>
+
+<section class="own" id="so-wie-du" aria-labelledby="ownH">
+  <div class="quiz">
+    <h2 id="ownH">Stell sie ein, wie du tickst.</h2>
+    <div id="qBar" role="group" aria-label="Die Fragen"></div>
+    <div class="q" id="q">
+      <h3 id="qText" aria-live="polite">Wie soll sie mit dir reden?</h3>
+      <div class="picks" id="picks" role="group" aria-labelledby="qText"></div>
+      <p class="hintline" id="qHint" aria-live="polite"></p>
+    </div>
+    <div class="show" id="ownShow">
+      <div class="phone big" id="ownPhone">
+        <div class="screen paper" id="ownScreen" role="group" aria-label="So sieht das in der App aus">
+          <div class="lock" id="lock"><b id="lockClock">8:00</b><div id="pile"></div></div>
+          <div class="status" aria-hidden="true"><span>9:41</span><span class="isl"></span><svg class="bars"><use href="#i-bars"/></svg></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="with" id="community" aria-labelledby="withH">
+  <canvas id="ring" aria-hidden="true"></canvas>
+  <button id="piece" aria-label="Dein Stück einsetzen"></button>
+  <div class="txt">
+    <h2 id="withH">Ein Stück fehlt noch. <span>Deins.</span></h2>
+    <p>Ich will ADHDone mit euch zusammen weiterbauen. Im Discord sagst du, was dir fehlt, und alle stimmen ab, was als Nächstes drankommt. Neues kannst du dort als Erstes ausprobieren.</p>
+    <div class="gap" aria-hidden="true"></div>
+    <div class="vote" role="group" aria-labelledby="voteQ">
+      <p id="voteQ">Zum Beispiel: Was soll als Nächstes rein?</p>
+      <button aria-pressed="false" data-on="Kalender">Google Kalender verbinden</button>
+      <button aria-pressed="false" data-on="Widget">Nächster Termin im Widget</button>
+      <button aria-pressed="false" data-on="Fokus-Timer">Fokus-Timer auf dem Sperrbildschirm</button>
+      <button aria-pressed="false" data-on="Meine Idee">Was ganz anderes</button>
+    </div>
+    <p class="after-vote" id="voteNote" aria-live="polite">Zieh das orange Stück in die Lücke. Oder stimm ab.</p>
+    <a class="btn" id="discord" href="#community">Zum Discord</a>
+  </div>
+</section>
+
+<section class="me" id="robert" aria-labelledby="meH">
+  <div class="plate">
+    <canvas id="face" role="img" aria-label="Porträt von Robert, aus lauter Punkten"></canvas>
+    <h2 id="meH">Hi, ich bin Robert.</h2>
+    <ol id="path">
+      <li><h3>Psychologie</h3><p><b>Bachelor of Science</b>Aufmerksamkeit, Gedächtnis, Motivation: Wie Köpfe ticken, hab ich studiert. Nur bei meinem hat’s länger gedauert.</p></li>
+      <li><h3>Medien</h3><p><b>Master of Arts</b>Medien- und Kommunikationsmanagement. Also: Wie sag ich’s so, dass es hängen bleibt? Bei Erinnerungen ziemlich praktisch.</p></li>
+      <li><h3>Software</h3><p>Danach habe ich Software-Schmieden beraten. So bin ich in die Beratung reingerutscht.</p></li>
+      <li><h3>Diagnose</h3><p>ADHS. Seit ein paar Monaten habe ich’s schriftlich.</p></li>
+      <li><h3>ADHDone</h3><p>Daran baue ich seit drei Monaten. Eigentlich war die App nur für mich gedacht.</p></li>
+    </ol>
+    <p class="pieces" id="pathBar" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></p>
+  </div>
+</section>
+
+<section class="safe" id="daten" aria-labelledby="safeH">
+  <div class="txt">
+    <h2 id="safeH">Was in deinem Kopf ist, geht nur dich was an.</h2>
+    <p class="look">Wer guckt gerade auf deinen Zettel?</p>
+    <div class="who" id="who" role="group" aria-label="Wer schaut auf den Zettel?"><button data-who="du" aria-pressed="true">Du</button><button data-who="buddy" aria-pressed="false">Dein Buddy</button><button data-who="ads" aria-pressed="false">Werbefirmen</button></div>
+    <p class="sees" id="sees" aria-live="polite">Du siehst alles. Sind ja deine Gedanken.</p>
+  </div>
+  <div class="desk">
+    <dl class="slip" id="slip">
+      <p class="date">Dienstag</p>
+      <div class="seen"><dt>Aufgaben</dt><dd><span class="x">Steuer abgeben</span> <span class="x">Tom antworten</span> <span class="x">Pass verlängern</span></dd></div>
+      <div class="seen"><dt>Geschafft</dt><dd><span class="x">3 heute</span></dd></div>
+      <div><dt>Termine</dt><dd><span class="x">Therapie, Do 17:00</span></dd></div>
+      <div><dt>Meds</dt><dd><span class="x">Vitamin D3, 8:00</span></dd></div>
+      <div><dt>Einkauf</dt><dd><span class="x">Salbe gegen Fußpilz</span></dd></div>
+      <div><dt>Getrunken</dt><dd><span class="x">1,2 Liter</span></dd></div>
+    </dl>
+  </div>
+  <ul class="facts">
+    <li><b>Vieles bleibt auf dem iPhone</b><p>Apple Intelligence versteht deine Sätze direkt auf dem Gerät. Auch was du trinkst, steht nur dort.</p></li>
+    <li><b>Deine Stimme hören wir nie</b><p>Apple macht daraus Text, wenn es geht direkt auf dem iPhone. Bei uns kommt nur der Text an.</p></li>
+    <li><b>Gespeichert in Frankfurt</b><p>Deine Aufgaben liegen auf einem Server in Frankfurt am Main. Geht dein iPhone kaputt, sind sie noch da.</p></li>
+    <li><b>Meds nur mit deinem Ja</b><p>Was du nimmst, ist besonders privat. Deshalb fragt die App vorher, und wenn du es dir anders überlegst, löschen wir es.</p></li>
+    <li><b>Konto löschen geht in der App</b><p>Du musst niemandem schreiben. Mit dem Konto löschen wir alles, was dazugehört.</p></li>
+    <li><b>Und diese Seite hier?</b><p>Hat keine Cookies und kein Tracking. Alles ganz genau steht in der <a class="line" href="https://adhdone.de/datenschutz/">Datenschutzerklärung</a>.</p></li>
+  </ul>
+</section>
+
+<section class="ask" id="fragen" aria-labelledby="askH">
+  <h2 id="askH">Noch Fragen?</h2>
+  <div class="qs">
+    <details><summary>Wie komme ich an die App?</summary><p>Hol dir TestFlight aus dem App Store, das ist Apples App für Betas. Dann tippst du hier auf „Beta testen“ und installierst ADHDone.</p></details>
+    <details><summary>Läuft sie auf meinem iPhone?</summary><p>Ja, auf jedem iPhone ab dem XS und XR von 2018, also auch auf dem iPhone 15. Nur iOS 17 oder neuer muss drauf sein. Ab dem iPhone 15 Pro kommt Apple Intelligence dazu, dann versteht die App lange Sätze noch besser. Ohne geht es auch.</p></details>
+    <details><summary>Und auf Android?</summary><p>Noch nicht. Ist geplant, aber wann, weiß ich noch nicht.</p></details>
+    <details><summary>Brauche ich eine Diagnose?</summary><p>Nein. Ein voller Kopf reicht. ADHDone hilft dir im Alltag, eine Behandlung ersetzt es nicht.</p></details>
+    <details><summary>Und wenn ich kein Netz habe?</summary><p>Aufschreiben geht trotzdem. Sobald du wieder Netz hast, holt die App den Rest nach.</p></details>
+    <details><summary>Ich habe einen Fehler gefunden. Wohin damit?</summary><p>Mach in der App einen Screenshot und schick ihn mir über TestFlight. Zwei Worte dazu reichen.</p></details>
+  </div>
+</section>
+
+<section class="end" id="mitmachen" aria-labelledby="endH">
+  <div class="zero"><b id="zero">0</b><span>Gedanken im Kopf</span></div>
+  <div class="go">
+    <div>
+      <h2 id="endH"><span>Raus aus dem Kopf.</span> <span>Rein in die App.</span></h2>
+      <p>Erst TestFlight aus dem App Store laden, dann hier tippen. Und dann red einfach drauflos.</p>
+      <a class="btn huge" href="https://testflight.apple.com/join/teUfGQr9">Beta testen</a>
+    </div>
+    <a class="qr" href="https://testflight.apple.com/join/teUfGQr9"><svg viewBox="-3 -3 35 35" shape-rendering="crispEdges" role="img" aria-label="QR-Code zur Beta bei TestFlight"><path d="M0 0h7v1h-7zM8 0h1v1h-1zM10 0h1v1h-1zM14 0h7v1h-7zM22 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM8 1h2v1h-2zM11 1h2v1h-2zM16 1h3v1h-3zM20 1h1v1h-1zM22 1h1v1h-1zM28 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM11 2h1v1h-1zM13 2h2v1h-2zM19 2h1v1h-1zM22 2h1v1h-1zM24 2h3v1h-3zM28 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM8 3h1v1h-1zM11 3h1v1h-1zM13 3h3v1h-3zM17 3h1v1h-1zM20 3h1v1h-1zM22 3h1v1h-1zM24 3h3v1h-3zM28 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM11 4h2v1h-2zM14 4h4v1h-4zM19 4h1v1h-1zM22 4h1v1h-1zM24 4h3v1h-3zM28 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM11 5h2v1h-2zM14 5h1v1h-1zM16 5h1v1h-1zM18 5h2v1h-2zM22 5h1v1h-1zM28 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h7v1h-7zM8 7h4v1h-4zM14 7h1v1h-1zM16 7h3v1h-3zM20 7h1v1h-1zM0 8h1v1h-1zM2 8h2v1h-2zM5 8h3v1h-3zM12 8h3v1h-3zM17 8h1v1h-1zM19 8h2v1h-2zM22 8h1v1h-1zM25 8h1v1h-1zM27 8h2v1h-2zM0 9h1v1h-1zM3 9h1v1h-1zM8 9h2v1h-2zM11 9h2v1h-2zM16 9h9v1h-9zM28 9h1v1h-1zM0 10h3v1h-3zM4 10h1v1h-1zM6 10h3v1h-3zM10 10h1v1h-1zM12 10h2v1h-2zM16 10h1v1h-1zM18 10h1v1h-1zM21 10h1v1h-1zM23 10h1v1h-1zM26 10h2v1h-2zM0 11h1v1h-1zM3 11h3v1h-3zM8 11h1v1h-1zM12 11h4v1h-4zM19 11h1v1h-1zM23 11h1v1h-1zM28 11h1v1h-1zM2 12h1v1h-1zM4 12h5v1h-5zM11 12h2v1h-2zM14 12h1v1h-1zM17 12h1v1h-1zM23 12h1v1h-1zM25 12h2v1h-2zM1 13h1v1h-1zM3 13h1v1h-1zM5 13h1v1h-1zM7 13h3v1h-3zM15 13h1v1h-1zM17 13h1v1h-1zM19 13h1v1h-1zM22 13h1v1h-1zM26 13h3v1h-3zM0 14h4v1h-4zM5 14h3v1h-3zM9 14h1v1h-1zM11 14h1v1h-1zM13 14h1v1h-1zM16 14h2v1h-2zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h2v1h-2zM26 14h3v1h-3zM0 15h2v1h-2zM3 15h2v1h-2zM8 15h3v1h-3zM12 15h1v1h-1zM14 15h1v1h-1zM16 15h1v1h-1zM19 15h3v1h-3zM24 15h1v1h-1zM27 15h1v1h-1zM0 16h1v1h-1zM2 16h1v1h-1zM4 16h4v1h-4zM9 16h2v1h-2zM12 16h2v1h-2zM15 16h1v1h-1zM18 16h4v1h-4zM24 16h2v1h-2zM27 16h1v1h-1zM1 17h4v1h-4zM8 17h2v1h-2zM13 17h3v1h-3zM17 17h1v1h-1zM23 17h1v1h-1zM25 17h3v1h-3zM0 18h1v1h-1zM6 18h2v1h-2zM11 18h3v1h-3zM15 18h3v1h-3zM21 18h4v1h-4zM26 18h1v1h-1zM3 19h3v1h-3zM8 19h1v1h-1zM12 19h1v1h-1zM14 19h1v1h-1zM17 19h2v1h-2zM21 19h1v1h-1zM26 19h1v1h-1zM1 20h4v1h-4zM6 20h4v1h-4zM12 20h1v1h-1zM15 20h12v1h-12zM8 21h1v1h-1zM10 21h1v1h-1zM12 21h3v1h-3zM16 21h5v1h-5zM24 21h5v1h-5zM0 22h7v1h-7zM8 22h2v1h-2zM14 22h1v1h-1zM16 22h5v1h-5zM22 22h1v1h-1zM24 22h2v1h-2zM27 22h1v1h-1zM0 23h1v1h-1zM6 23h1v1h-1zM8 23h1v1h-1zM10 23h6v1h-6zM18 23h1v1h-1zM20 23h1v1h-1zM24 23h2v1h-2zM0 24h1v1h-1zM2 24h3v1h-3zM6 24h1v1h-1zM9 24h2v1h-2zM17 24h2v1h-2zM20 24h5v1h-5zM26 24h3v1h-3zM0 25h1v1h-1zM2 25h3v1h-3zM6 25h1v1h-1zM8 25h2v1h-2zM14 25h3v1h-3zM20 25h2v1h-2zM23 25h3v1h-3zM28 25h1v1h-1zM0 26h1v1h-1zM2 26h3v1h-3zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h1v1h-1zM13 26h1v1h-1zM16 26h5v1h-5zM23 26h1v1h-1zM26 26h1v1h-1zM28 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM9 27h1v1h-1zM11 27h2v1h-2zM14 27h1v1h-1zM20 27h1v1h-1zM24 27h2v1h-2zM27 27h1v1h-1zM0 28h7v1h-7zM8 28h2v1h-2zM11 28h1v1h-1zM15 28h1v1h-1zM18 28h5v1h-5zM25 28h1v1h-1zM27 28h1v1h-1z"/></svg><span>Halt deine iPhone-Kamera drauf.</span></a>
+  </div>
+</section>
 </main>
-<footer>
-  <a href="datenschutz/">Datenschutz</a> · <a href="impressum/">Impressum</a> · <a href="en/">English</a>
+
+<footer class="foot">
+  <p>ADHDone ist von der Operantis UG (haftungsbeschränkt) aus Düsseldorf. iPhone und TestFlight sind Marken von Apple Inc.</p>
+  <nav aria-label="Rechtliches"><a href="https://adhdone.de/impressum/">Impressum</a><a href="https://adhdone.de/datenschutz/">Datenschutz</a><a href="https://adhdone.de/en/" lang="en" hreflang="en">English</a></nav>
 </footer>
+
+<script src="assets/paint.js"></script>
+<script src="assets/portrait.js"></script>
+<script src="assets/day.js"></script>
+<script src="assets/site.js"></script>
+<script src="assets/more.js"></script>
 </body>
 </html>
