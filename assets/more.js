@@ -366,7 +366,7 @@ function drawMore(t, ms, vh, dt) {
     if (swiping()) { const u = s - i; qBox.style.opacity = clamp(1 - Math.pow(Math.abs(u) * 2.1, 1.5)); qBox.style.transform = u ? `translateY(${(-u * 130).toFixed(1)}px)` : ''; }
     qFill.forEach((b, k) => { const v = clamp(q - k).toFixed(3); if (v !== qAt[k]) { qAt[k] = v; b.style.transform = `scaleX(${v})`; } });
     const to = small ? camera(f.h, vh - ownTop - 18, ownCenter) : 0; ownY = STILL ? to : mix(ownY, to, 1 - Math.pow(.94, dt)); ownSlide *= Math.pow(.86, dt); if (Math.abs(ownSlide) < .1) ownSlide = 0;
-    pose(ownPhone, t, dt, { top: stuck(own, quizH) - ownY, move: small ? `translateY(${(ownSlide - ownY).toFixed(1)}px)` : '', rx: (small ? 1 : 3) + 14 * (1 - come), ry: small ? -5 : -14 + 40 * (1 - come), rz: small ? 0 : 1.5 - 8 * (1 - come), hold: 1 });
+    pose(ownPhone, t, dt, { top: stuck(own, quizH) - ownY, move: small ? `translateY(${(ownSlide - ownY).toFixed(1)}px)` : '', rx: 14 * (1 - come), ry: small ? 0 : 26 * (1 - come), rz: small ? 0 : -6 * (1 - come), hold: 1 });
   }
   drawRing(t, ms, vh, dt); drawMe(vh, dt, ms);
 }

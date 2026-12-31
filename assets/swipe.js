@@ -27,9 +27,11 @@ function placeScenes() {
   const vh = innerHeight, box = (el) => placeOf(el), end = document.documentElement.scrollHeight - vh, list = [];
   const add = (from, pace, soft, { to = from, name = '', give = 1 } = {}) => list.push({ from: Math.min(from, end), to: Math.min(Math.max(from, to), end), pace, soft, name, give });
   const steps = (el, high, n, pace, soft, first, rest = 0) => { const p = box(el); for (let i = 0; i < n; i++) add(p.top + rest + (p.h - high - rest) * i / (n - 1), i ? pace : first[0], i ? soft : first[1], { give: i ? 1 : first[2] }); };
-  const [stay, each] = sorting(box(head).h - stageH), dive = diveFrom(vh), whole = home.y - phone.offsetHeight / 2 - 82;
-  add(0, 900, .2); if (dive - whole > 200) add(whole, 900, .2); add(dive, 900, .2);
-  add(headTop + stay * .96, 430, .32, { name: 'chaos', give: .45 }); add(headTop + stay + each * 4.2, each * .85, .34, { name: 'calm', give: .5 });
+  const [stay, each] = sorting(box(head).h - stageH), dive = diveFrom(vh);
+  // The head and as much of the phone below it as fits: where the thoughts go in.
+  const pour = Math.max(box(mind).top - 66, home.y - phone.offsetHeight / 2 - vh / 2);
+  add(0, 900, .2); if (pour > 60 && dive - pour > 200) add(pour, 900, .2); add(dive, 900, .2);
+  add(headTop + stay * .96, 430, .32, { name: 'chaos', give: .45 }); add(headTop + stay + each * 4.2, each * .68, .34, { name: 'calm', give: .5 });
   steps(can, holdH, CAN.length, 1500, .15, [760, .28]); add(box($('.after')).top, 900, .22);
   steps(own, quizH, QUESTIONS.length, 1300, .17, [800, .25]); add(box(withS).top, 900, .22, { to: box(me).top - vh });
   steps(me, faceC.offsetHeight, path.length, 900, .22, [500, .3, .5], vh * .45); add(box($('.safe')).top, 900, .22, { to: end });

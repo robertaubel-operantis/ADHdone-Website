@@ -16,10 +16,10 @@ const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 // ---- 27 thoughts, each filed the way the app's own rules file it. Where there
 // is no room for all, the rest goes into the list's last line ("und 5 weitere"). ----
 const LISTS = [
-  ['d', 'Dringend', 3, [['Steuer abgeben', 'heute'], ['Rezept abholen', 'heute'], ['Abo kündigen', 'heute']]],
-  ['a', 'Aufgaben', 9, [['Mama anrufen', 'morgen'], ['Wäsche waschen', 'abends'], ['Tom antworten', 'heute'], ['Retoure wegbringen', 'Fr'], ['Blumen gießen', 'Sa'], ['Auto waschen', 'Sa'], ['Müll rausbringen', 'morgen'], ['Keller ausmisten', ''], ['Pass verlängern', '']]],
-  ['e', 'Einkauf', 8, [['Hafermilch', ''], ['Klopapier', ''], ['Batterien', ''], ['Spülmittel', ''], ['Käse', ''], ['Katzenfutter', ''], ['Kaffee', ''], ['Pizza', '']]],
-  ['k', 'Termine', 7, [['Zahnarzt', 'Fr, 10:00'], ['Elternabend', 'Do, 19:00'], ['Friseur', 'Sa, 11:00'], ['Padel mit Tom', 'Mo, 10:00'], ['Konzert', 'Sa, 20:00'], ['Kino mit Lisa', 'Mi, 20:00'], ['Omas Geburtstag', 'So']]],
+  ['d', 'Dringend', 3, [['Mahnung bezahlen', 'heute'], ['Rezept abholen', 'heute'], ['Probeabo kündigen', 'heute']]],
+  ['a', 'Aufgaben', 9, [['Post aufmachen', 'heute'], ['Mama zurückrufen', 'morgen'], ['Steuer machen', ''], ['Wäsche nochmal waschen', 'abends'], ['Tom antworten', 'morgen'], ['Retoure wegbringen', 'Fr'], ['Klamottenstuhl leeren', 'Sa'], ['Pfand wegbringen', 'Sa'], ['Pass verlängern', '']]],
+  ['e', 'Einkauf', 8, [['Klopapier', ''], ['Tiefkühlpizza', ''], ['Ohrstöpsel', ''], ['Ladekabel', ''], ['Kaffee', ''], ['Zahnpasta', ''], ['Spülmaschinentabs', ''], ['Batterien', '']]],
+  ['k', 'Termine', 7, [['Zahnarzt', 'Fr, 10:00'], ['Therapie', 'Do, 17:00'], ['Handwerker', 'Mi, 8:00'], ['TÜV', 'Mo, 8:00'], ['Kino mit Lisa', 'Mi, 20:00'], ['Zug nach Hamburg', 'Sa, 7:12'], ['Omas Geburtstag', 'So']]],
 ];
 // What the app does with each of them.
 const DOES = { d: 'Meldet sich öfter.', a: 'Jede an ihrem Tag.', e: 'Landet von selbst hier.', k: 'Sagst du im Kalender.' };
@@ -141,31 +141,32 @@ const PHONES = new Map($$('.phone').map((el) => [el, buildPhone(el)]));
   PHONES.forEach((_, el) => eye.observe(el));
 }
 
-/** Turns a phone: its own pose, and towards a hand that is on it; [move] comes
- * before the turn, [top] is where what it stands in begins in the window. It
- * keeps still otherwise: scrolling never makes it wobble (see handWarm). */
+/** Turns a phone: it stands straight, gives way under a hand that is on it, and
+ * straightens up again once the hand has left; [move] comes before the turn, [top]
+ * is where what it stands in begins in the window. Scrolling never makes it wobble
+ * (see handWarm). */
 function pose(el, t, dt, { rx = 0, ry = 0, rz = 0, hold = 1, move = '', scale = 1, turn = 0, top = 0 }) {
   const p = PHONES.get(el); let wx = 0, wy = 0;
   if (!STILL) {
     if (hand && handWarm) {
       const dx = (hand.x - p.x) / (p.w / 2), dy = (hand.y - top - p.y) / (p.h / 2);
-      if (Math.abs(dx) < 1 && Math.abs(dy) < 1) { wy = dx * 17 * handWarm; wx = -dy * 11 * handWarm; }
+      if (Math.abs(dx) < 1.04 && Math.abs(dy) < 1.02) { wy = dx * 21 * handWarm; wx = -dy * 12 * handWarm; }
     }
     const n = Math.min(3, dt);
-    p.vx = (p.vx + (wx - p.rx) * .022 * n) * Math.pow(.84, n); p.vy = (p.vy + (wy - p.ry) * .022 * n) * Math.pow(.84, n);
+    p.vx = (p.vx + (wx - p.rx) * .03 * n) * Math.pow(.8, n); p.vy = (p.vy + (wy - p.ry) * .03 * n) * Math.pow(.8, n);
     p.rx += p.vx * n; p.ry += p.vy * n;
   }
   const X = rx + p.rx * hold, Y = ry + p.ry * hold;
   el.style.transform = `${move} perspective(1500px) scale(${scale.toFixed(4)}) rotateX(${X.toFixed(2)}deg) rotateY(${(Y + turn).toFixed(2)}deg) rotateZ(${rz}deg) translateZ(${(p.w * .057 * hold).toFixed(1)}px)`;
   // The light on the glass is painted anew each time: only when it can be seen to move.
-  const sheen = 50 + Y * 1.7 - X * 1.2; if (Math.abs(sheen - p.sheen) > .6) { p.sheen = sheen; p.glass.style.setProperty('--sheen', `${sheen.toFixed(1)}%`); }
+  const sheen = 84 + Y * 2.1 - X * 1.2; if (Math.abs(sheen - p.sheen) > .6) { p.sheen = sheen; p.glass.style.setProperty('--sheen', `${sheen.toFixed(1)}%`); }
 }
 
 // ---- state ----
 const hero = $('.hero'), phone = $('.hero-phone'), head = $('.head'), stage = $('.stage'), calm = $('.calm');
-const mini = $('#mini'), brain = $('#brain'), numC = $('#num');
+const mini = $('#mini'), brain = $('#brain');
 let large = [], targets = new Map(), awake = 0, Q = 0, last = 0, sortBox = { S: 0, ox: 0, oy: 0 }, home = { x: 0, y: 0 }, headTop = 0, stageW = 0, stageH = 0, pageW = 0, seenH = 0, lowFor = -1;
-const brainP = new Painter(brain, { back: INK }), numP = new Painter(numC), PAD = 4;
+const brainP = new Painter(brain, { back: INK }), PAD = 4;
 
 /** On a phone the browser's bars come and go. What stands still while you scroll
  * is taller than the window there (site.css), so nothing black ever shows below
@@ -181,7 +182,7 @@ function readPlaces() {
     while (e && e !== room) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
     p.x = x + placeOf(room.closest('section')).left; p.y = y;
   });
-  holdH = canHold.offsetHeight; canFree = canPhone.offsetTop + canTxt.offsetHeight - 16; placesMore(); placeScenes();
+  holdH = canHold.offsetHeight; canFree = canPhone.offsetTop + canTxt.offsetHeight - 16; placesMore(); placeStorm(); placeScenes();
 }
 const pageWide = () => stage.offsetWidth, placeTop = (el) => el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
 function measure() {
@@ -251,7 +252,7 @@ function dive(y, vh, t, dt) {
   const u = PHONES.get(phone).w / 300, W = pageW, H = Math.max(vh, stageH), M = 271 * u;
   const { S, ox, oy } = brainBox(stageW, seenH), bx = ox + S / 2, by = oy + S / 2;
   const from = diveFrom(vh), k = STILL ? 0 : clamp((y - from) / (headTop - from)), e = Math.pow(k, 1.55);
-  const inside = !STILL && k >= 1;
+  const inside = !STILL && k >= 1; stormOn = 1 - clamp(k / .1);
   phone.style.visibility = inside ? 'hidden' : ''; brain.style.opacity = STILL || inside ? 1 : 0;
   if (inside) return true;
   // As close as it takes for the screen to be larger than the window.
@@ -260,9 +261,9 @@ function dive(y, vh, t, dt) {
   // The brain grows along at first, then stays: it is further away than the glass.
   const size = M * Math.pow(S / M, a > 1 ? 1 - Math.pow(1 - e, a) : e), way = easeIO(clamp(k * 1.08));
   const at = 95.5 * u, x0 = home.x, y0 = home.y - from - at;   // the brain's middle on the phone
-  const tx = mix(x0, bx, way), ty = mix(y0, by, way), q = clamp(k / .72), still = 1 - easeOut(q);
+  const tx = mix(x0, bx, way), ty = mix(y0, by, way), q = clamp(k / .72);
   pose(phone, t, dt, {
-    top: -y, rx: 5 * still, ry: 19 * still - Math.sin(Math.PI * q) * 15 * (1 - q), rz: 2 * still, hold: 1 - q, scale: s,
+    top: -y, hold: 1 - q, scale: s,
     move: k ? `translate(${(tx - home.x).toFixed(1)}px, ${(ty + at * s - (home.y - scrollY)).toFixed(1)}px)` : '',
   });
   mini.style.transform = `scale(${(size / (M * s)).toFixed(4)})`; if (k > .02) showMini(size * brainP.sharp(stageW, stageH));
@@ -293,15 +294,15 @@ function stir(t, dt, top, S, ox, oy, narrow) {
     if (at) {
       const d = Math.hypot(clamp(at.x, x, x + w) - at.x, y - at.y);
       if (d < R) {
-        const dx = (x + w / 2 - at.x) * .55, dy = y - at.y || .1, e = Math.hypot(dx, dy) || 1, near = 1 - d / R, f = near * near * (1.5 + speed * .14) * (.6 + p.r * .8) * awake * n;
+        const dx = (x + w / 2 - at.x) * .55, dy = y - at.y || .1, e = Math.hypot(dx, dy) || 1, near = 1 - d / R, f = near * near * (1.1 + speed * .1) * (.6 + p.r * .8) * awake * n;
         p.ux += dx / e * f + at.vx * .045 * near * awake * n; p.uy += dy / e * f + at.vy * .045 * near * awake * n;
       }
     }
     if (splash) {
       const dx = x + w / 2 - splash.x, dy = y - splash.y, e = Math.hypot(dx, dy) || 1, near = 1 - e / (S * .62);
-      if (near > 0) { p.ux += dx / e * near * (18 + p.r * 16); p.uy += dy / e * near * (18 + p.r * 16); }
+      if (near > 0) { p.ux += dx / e * near * (12 + p.r * 11); p.uy += dy / e * near * (12 + p.r * 11); }
     }
-    p.uy -= sloshed * .035 * (.3 + p.r) * n * (1 - .8 * clamp(Q));
+    p.uy -= sloshed * .022 * (.3 + p.r) * n * (1 - .8 * clamp(Q));
     p.ux = (p.ux - p.sx * .016 * n) * drag; p.uy = (p.uy - p.sy * .016 * n) * drag; p.sx += p.ux * n; p.sy += p.uy * n;
   }
   splash = null;
@@ -370,96 +371,14 @@ function count(at, landed = 0) {
   leftB.textContent = left;
 }
 
-// ---- the number made of specks: a hand sends them flying; wiped through
-// (or tapped) they become a check mark before the thoughts come back ----
-const EDGE = { l: 150, t: 60, b: 110 };      // room to fly into, around the box
-const numBox = $('.num'), numSay = $('.num p'), numWords = numSay.innerHTML;
-let specks = [], shown = 21, stirred = 0, loosened = 0, doneUntil = 0, hand = null, handWarm = 0;
-
-/** Spots on a drawn shape, sorted so that neighbors stay neighbors. */
-function spots(draw, n, seedAt = 11) {
-  const w = numBox.offsetWidth, h = numBox.offsetHeight, out = []; if (!w) return out;
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  const g = c.getContext('2d', { willReadFrequently: true }); draw(g, w, h);
-  const d = g.getImageData(0, 0, w, h).data, keep = seed; seed = seedAt;
-  for (let i = 0; i < 90000 && out.length < n; i++) {
-    const x = rnd() * w, y = rnd() * h;
-    if (d[(((y | 0) * w + (x | 0)) * 4) + 3] > 120) out.push([x, y]);
-  }
-  seed = keep; return out.sort((a, b) => a[0] - b[0]);
-}
-const drawDigits = (text) => (g, w, h) => {
-  g.font = `800 ${h * 1.12}px ${FACE}`; g.textBaseline = 'middle'; g.textAlign = 'right';
-  g.fillText(text, w * .86, h * .54);
-};
-const drawCheck = (g, w, h) => {
-  g.lineWidth = h * .17; g.lineCap = g.lineJoin = 'round'; g.beginPath();
-  g.moveTo(w * .86 - h * .98, h * .55); g.lineTo(w * .86 - h * .66, h * .84); g.lineTo(w * .86 - h * .1, h * .2); g.stroke();
-};
-const speck = { w: 16, h: 16, draw: (g) => g.fillRect(4, 4, 8, 8) };       // half its size, so its edge stays soft
-function makeSpecks(text) {
-  if (!numP.sheets[0]) numP.sheet(0, sheet([speck], 32));
-  const n = STILL ? 3200 : numP.soft ? 1800 : 4600, digits = spots(drawDigits(text), n), check = spots(drawCheck, n, 23);
-  if (!digits.length) return;
-  specks = digits.map(([x, y], i) => {
-    const old = specks[i], r = old ? old.r : rnd(), loose = Math.pow(rnd(), 9) * 130, c = check[i % check.length];
-    const hx = x + EDGE.l - loose, hy = y + EDGE.t + (rnd() - .5) * loose * .7;
-    return { hx, hy, cx: c[0] + EDGE.l, cy: c[1] + EDGE.t, x: old ? old.x : hx, y: old ? old.y : hy, vx: 0, vy: 0, r };
-  });
-}
-function wipeAway(ms) { doneUntil = ms + 3200; stirred = 0; numSay.innerHTML = 'Und weg.<br>Gutes Gefühl, oder?'; numBox.classList.add('off'); }
-function drawNum(t, ms) {
-  const at = placeOf(numC), w = at.w, h = at.h; if (!w) return; numP.size(w, h); numP.clear();
-  const now = ms < doneUntil, dt = Math.min(2, (ms - last) / 16.7 || 1);
-  if (!now && doneUntil) { doneUntil = 0; numSay.innerHTML = numWords; numBox.classList.remove('off'); }
-  let px = 0, py = 0, sx = 0, sy = 0, near = false;
-  if (hand && !STILL) {
-    px = hand.x - at.left; py = hand.y - topOf(numC); sx = hand.vx; sy = hand.vy;
-    near = px > 90 && py > 0 && px < w + 60 && py < h + 60;
-  }
-  // A hand close by loosens the whole number: its thoughts start to drift.
-  // Left alone they still drift a little, and now and then a breath goes through.
-  loosened = clamp(loosened + (near && !now ? .06 : -.014) * dt);
-  const speed = Math.min(26, Math.hypot(sx, sy)), drag = Math.pow(now ? .84 : .9, dt), L = Math.max(loosened, .3 + .08 * Math.sin(t * .6));
-  const breath = (t % 6.5) / 3.2, wind = breath < 1 && !now && !STILL ? mix(EDGE.l - 90, w + 60, breath) : -1e4, blow = Math.sin(Math.PI * clamp(breath)) * .15 * dt;
-  const color = now ? orange : chalk;
-  for (const p of specks) {
-    const gx = now ? p.cx : p.hx, gy = now ? p.cy : p.hy;
-    if (!STILL) {
-      const k = now ? .03 * (.6 + p.r * .8) : mix(.014, .0022, L) * (.5 + p.r);
-      p.vx += (gx - p.x) * k * dt; p.vy += (gy - p.y) * k * dt;
-      if (L && !now) {
-        p.vx += Math.sin(p.y * .021 + t * 1.7 + p.r * 5) * L * .11 * dt; p.vy += Math.cos(p.x * .019 - t * 1.4 + p.r * 6) * L * .11 * dt;
-      }
-      const lee = 1 - Math.abs(p.x - wind) / 80;
-      if (lee > 0) { p.vx += lee * blow * (.2 + p.r); p.vy -= lee * blow * (p.r * p.r * .8 + (p.r > .85 ? 1.6 : 0)); }
-      if (near && !now) {
-        const R = 46 + p.r * p.r * 130;    // no two at the same distance: no hole with an edge
-        const dx = p.x - px, dy = p.y - py, d = Math.hypot(dx, dy) || 1;
-        if (d < R) {                       // away from the hand, along with it, and a little around it
-          const f = (1 - d / R) * (.7 + speed * .2) * (.4 + p.r) * dt;
-          p.vx += (dx / d) * f + sx * .035 * (1 - d / R) - (dy / d) * f * .55; p.vy += (dy / d) * f + sy * .035 * (1 - d / R) + (dx / d) * f * .55;
-        }
-      }
-      p.vx *= drag; p.vy *= drag; p.x += p.vx * dt; p.y += p.vy * dt;
-    } else { p.x = gx; p.y = gy; }
-    const v = Math.abs(p.vx) + Math.abs(p.vy), size = 1.5 + Math.min(1, v * .1);
-    numP.put(speck, size * 2, 0, 0, size * 2, p.x + (STILL ? 0 : Math.sin(t * 1.4 + p.r * 40) * .7) - size * .5, p.y - size * .5, color, now ? .9 : Math.min(1, .45 + .5 * Math.abs(Math.sin(t * (.4 + p.r) + p.r * 9)) + v * .08));
-  }
-  numP.draw(0);
-  // Really wiped through, not just passed by: how far the hand went across the
-  // number, about twice its width (a slower computer needs no more than a fast one).
-  if (hand) { stirred += near && !now ? hand.way : 0; hand.way = 0; }
-  stirred *= Math.pow(.993, dt);
-  if (stirred > w * 1.15) wipeAway(ms);
-}
+// ---- the hand: a mouse, or a finger while it is down ----
+let hand = null, handWarm = 0;
 addEventListener('pointermove', (e) => {
   // After scrolling the browser reports the resting mouse once more.
   if (hand && e.clientX === hand.x && e.clientY === hand.y) return;
   hand = { x: e.clientX, y: e.clientY, vx: hand ? clamp(e.clientX - hand.x, -40, 40) : 0, vy: hand ? clamp(e.clientY - hand.y, -40, 40) : 0, way: hand ? hand.way + Math.min(90, Math.hypot(e.clientX - hand.x, e.clientY - hand.y)) : 0, at: performance.now() };
 }, { passive: true });
 document.addEventListener('pointerleave', () => { hand = null; });
-numBox.addEventListener('click', () => wipeAway(performance.now()));
 
 // ---- numbers and letters that decode ----
 const specs = $$('[data-s]').map((el) => ({ el, n: +el.dataset.s, parts: [...el.children].map((x) => [x, x.textContent]), end: 0 }));
@@ -487,9 +406,9 @@ function frame(ms) {
   if (!start) start = ms;
   glide(Math.min(.05, (ms - last) / 1000)); const t = ms / 1000, y = Y, vh = innerHeight, dt60 = Math.min(3, (ms - last) / 16.7 || 1);
   lowEnd(vh); if (y !== lastY) scrolledAt = ms;
-  // How much a hand counts for the phones: it has to move itself, a page that
-  // scrolls below it is no hand; one that rests lets go.
-  handWarm = hand && hand.at > scrolledAt + 60 ? 1 - clamp((ms - hand.at - 1100) / 900) : 0; let through = true; sloshed = clamp(y - lastY, -70, 70); lastY = y;
+  // Whether a hand counts for the phones: it has to move itself, a page that
+  // scrolls below it is no hand.
+  handWarm = hand && hand.at > scrolledAt + 60 ? 1 : 0; let through = true; sloshed = clamp(y - lastY, -70, 70); lastY = y;
   if (y < headTop + 4) through = dive(y, vh, t, dt60);
   else if (!STILL) { phone.style.visibility = 'hidden'; brain.style.opacity = 1; }
   // The first phone's film runs while there is something to see of it.
@@ -500,9 +419,7 @@ function frame(ms) {
       const s = pageW <= 860 ? clamp((y - diveFrom(vh)) / (vh * .3)) : clamp((Math.min(.72, placeOf(split).top / vh) - topOf(split) / vh) / .55);
       la.style.transform = `translateX(${-easeIO(s) * 105}vw)`; lb.style.transform = `translateX(${easeIO(s) * 105}vw)`;
     }
-    const n = 21 + Math.min(6, Math.floor((ms - start) / 700));
-    if (n !== shown) { shown = n; $('#count').textContent = n; makeSpecks(String(n)); }
-    if (topOf(numC) + placeOf(numC).h > -40) drawNum(t, ms);
+    stormC.style.opacity = stormOn; if (stormOn && topOf(stormC) + placeOf(stormC).h > -40) drawStorm(t, dt60);
   }
   const hTop = headTop - y, hH = placeOf(head).h;
   if (hTop < vh && hTop + hH > 0) {
@@ -511,7 +428,7 @@ function frame(ms) {
     // far as you scroll; never faster than one can watch.
     const [stay, each] = sorting(hH - stageH), dt = Math.min(.05, (ms - last) / 1000);
     const to = STILL ? (-hTop > vh * .3 ? 4.2 : 0) : clamp((-hTop - stay) / each, 0, 4.2);
-    Q = STILL || swiping() ? to : Q + clamp((to - Q) * (1 - Math.pow(.86, dt60)), -dt * 2.4, dt * 1.1);
+    Q = STILL || swiping() ? to : Q + clamp((to - Q) * (1 - Math.pow(.86, dt60)), -dt * 2, dt * .85);
     if (Math.abs(to - Q) < .002) Q = to;
     const there = STILL ? hTop < vh * .45 : through;
     awake = there ? Math.min(1, awake + dt * 2.2) : 0;
@@ -558,7 +475,7 @@ const can = $('.can'), canList = $('#canList'), canScreen = $('#canScreen');
 canList.innerHTML = CAN.map(([, name, text], i) => `<li><button aria-expanded="false" aria-controls="can${i}">${name}</button><div class="more" id="can${i}"><p>${text}</p></div><i class="time"><b></b></i></li>`).join('');
 $('#canDots').innerHTML = CAN.map(() => '<i></i>').join('');
 const film = (name, ext) => (window.FILMS && window.FILMS[`${name}.${ext}`]) || `assets/app/${name}.${ext}`;
-heroFilm.poster = film('hero', 'jpg'); if (!STILL) heroFilm.src = film('hero', 'mp4');
+heroFilm.poster = film(STILL ? 'hero-full' : 'hero', 'jpg'); if (!STILL) heroFilm.src = film('hero', 'mp4');
 canScreen.insertAdjacentHTML('beforeend', CAN.map(([k, name]) => `<video muted playsinline loop preload="none" aria-label="So sieht das in der App aus: ${name}" data-k="${k}"></video>`).join(''));
 const films = $$('video', canScreen), canItems = $$('li', canList), canDots = $$('i', $('#canDots')), canTimes = $$('.time b', canList);
 let canAt = -1;
@@ -600,7 +517,7 @@ function drawCan(vh, t, dt) {
       const to = camera(PHONES.get(canPhone).h, vh - canFree - (canAt < 1 ? 46 : 0), center) - (canAt < 1 ? 46 : 0);
       camY = STILL || top > 0 ? to : mix(camY, to, 1 - Math.pow(.955, dt));
     } else camY = 0;
-    pose(canPhone, t, dt, { top: at - camY, move: small ? `translateY(${-camY.toFixed(1)}px)` : '', rx: (small ? 1 : 3) + 9 * (1 - come), ry: small ? -5 : -13, rz: small ? 0 : -1, turn: -178 * (1 - come), hold: come });
+    pose(canPhone, t, dt, { top: at - camY, move: small ? `translateY(${-camY.toFixed(1)}px)` : '', rx: 9 * (1 - come), turn: -178 * (1 - come), hold: come });
   }
   if (top > vh * .8) return load(0);
   const s = along(clamp(-top / (p.h - holdH)), CAN.length); showCan(stepOf(s, CAN.length)); if (swiping()) reel(s);
@@ -619,7 +536,7 @@ Promise.all([there, ...[400, 600, 800].map((w) => document.fonts.load(`${w} 20px
   // Any thought that found no room starts from the middle of the head.
   THOUGHTS.forEach((th) => { if (!seen.has(th.t)) large.push({ th, w8: 600, fs: .02, x: .45, y: .5, w: .1, part: 1, a: 0, p: 0, q: 0, s: 1, r: .5, main: true }); });
   large.forEach((p) => { turn(p); p.sx = p.sy = p.ux = p.uy = 0; });
-  measure(); makeSpecks('21'); measureMore(); requestAnimationFrame(frame);
+  measure(); measureMore(); requestAnimationFrame(frame);
   // A line more somewhere, and everything below it is elsewhere.
   new ResizeObserver(() => readPlaces()).observe($('main'));
 });
@@ -627,5 +544,5 @@ Promise.all([there, ...[400, 600, 800].map((w) => document.fonts.load(`${w} 20px
 let rs = 0, wide = innerWidth, high = innerHeight;
 addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => {
   if (innerWidth === wide && Math.abs(innerHeight - high) < 160 && matchMedia('(hover:none)').matches) return readPlaces();
-  wide = innerWidth; high = innerHeight; measure(); makeSpecks(String(shown)); measureMore();
+  wide = innerWidth; high = innerHeight; measure(); measureMore();
 }, 150); });
