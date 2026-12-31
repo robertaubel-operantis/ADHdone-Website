@@ -99,11 +99,6 @@ h1{font-size:clamp(56px,6.9vw,112px);letter-spacing:-.045em;line-height:.9}
 .stage{--side:clamp(180px,17.5vw,310px);position:sticky;top:0;height:100svh;overflow:clip;border-top:1px solid var(--line)}
 #brain{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:crosshair}
 /* The ring that shows what a hand does here, with a word on it until it was tried. */
-.stir{position:absolute;left:0;top:0;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
-.stir i{position:absolute;left:-36px;top:-36px;width:72px;height:72px;border:4px solid var(--orange);border-radius:50%}
-.stir span{position:absolute;left:0;top:50px;translate:-50% 0;padding:9px 18px;border-radius:99px;background:var(--orange);color:var(--ink);font-size:19px;font-weight:700;line-height:1.3;white-space:nowrap;transition:opacity .3s}
-.stir.told span{opacity:0}
-@media (hover:none),(max-width:860px){.stir{display:none}}
 .spec,.calm{position:absolute;inset:0;padding:84px calc(var(--gut) + var(--pad)) 34px;display:grid;grid-template-columns:var(--side) 1fr var(--side);align-items:center;pointer-events:none}
 .spec .r{grid-column:3}
 .spec p{opacity:0;transition:opacity .25s;font-size:clamp(20px,1.75vw,28px);font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}.spec p.on{opacity:1}

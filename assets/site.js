@@ -276,18 +276,9 @@ const heroFilm = $('#heroFilm'), heroStatus = $('.status', phone);
 
 /** The thoughts are loose: a hand goes through them like through water, a
  * scroll makes them slosh, a tap makes a splash. Springs bring them back. */
-let splash = null, stirredBrain = 0, sloshed = 0, ghostX = 0, ghostY = 0;
-const ring = { x: 0, y: 0, by: '' };
+let splash = null, sloshed = 0;
 function stir(t, dt, top, S, ox, oy, narrow) {
-  let at = hand && { x: hand.x, y: hand.y - top, vx: hand.vx, vy: hand.vy };
-  const on = at && inside((at.x - ox) / S, (at.y - oy) / S);
-  if (on) stirredBrain += Math.hypot(at.vx, at.vy);
-  // No mouse has been in there yet: the ring shows how, back and forth, and says so.
-  // (On a phone nothing has to be tried: the thoughts give way to a finger anyway.)
-  const c = t / 3.6, i = Math.floor(c), go = easeIO(clamp((c - i) * 3.6 / 2.5)), q = i % 2 ? 1 - go : go;
-  const x = ox + S * (.3 + .4 * q), y = oy + S * (.44 + .13 * Math.sin(q * 6.28)), vx = (x - ghostX) / dt, vy = (y - ghostY) / dt; ghostX = x; ghostY = y;
-  const show = MOUSE && !narrow && stirredBrain < 700 && !on; if (show && Math.abs(vx) + Math.abs(vy) < 60) at = { x, y, vx, vy };
-  ring.by = show ? 'show' : on && MOUSE && !narrow ? 'hand' : ''; if (ring.by) { ring.x = show ? x : hand.x; ring.y = show ? y : hand.y - top; }
+  const at = hand && { x: hand.x, y: hand.y - top, vx: hand.vx, vy: hand.vy };
   const n = Math.min(2, dt), R = narrow ? 92 : 170, speed = at ? Math.min(34, Math.hypot(at.vx, at.vy)) : 0, drag = Math.pow(.9, n);
   for (const p of large) {
     const x = ox + p.x * S + p.sx, y = oy + p.y * S + p.sy, w = p.w * S;
@@ -396,7 +387,7 @@ function decode(now, told) {
 }
 
 // ---- one loop for everything that moves ----
-const stirHint = $('#stir'), wheel = $$('.wheel li'), leftB = $('#left'), specBox = $('#spec'), wheelBox = $('.wheel');
+const wheel = $$('.wheel li'), leftB = $('#left'), specBox = $('#spec'), wheelBox = $('.wheel');
 const split = $('.split'), la = $('.split .a'), lb = $('.split .b');
 let start = 0, lastSort = '', lastY = scrollY, scrolledAt = 0, chaosFrom = 0;
 /** What the scrolling through the head is for: so much of it for the chaos, so much
@@ -434,7 +425,6 @@ function frame(ms) {
     awake = there ? Math.min(1, awake + dt * 2.2) : 0;
     if (there) drawBrain(t, dt60); else { Q = 0; count(0); }      // back on the phone's screen: nothing is sorted
     const chaos = there ? 1 - clamp((Q - .02) / .08) : 0;
-    stirHint.style.opacity = STILL || !ring.by ? 0 : chaos; if (chaos && !STILL) { stirHint.classList.toggle('told', ring.by === 'hand'); stirHint.style.transform = `translate(${ring.x.toFixed(1)}px, ${ring.y.toFixed(1)}px)`; }
     // On a phone the lines come by themselves, and then so does the sorting, once.
     chaosFrom = there ? chaosFrom || ms : 0; const own = ms - chaosFrom - 250;
     const told = !there ? 0 : STILL ? 6 : pageW <= 860 ? Math.min(6, Math.floor(own / 1000) + 1) : Math.floor((-hTop / stay - .01) / .145);
@@ -450,7 +440,7 @@ function frame(ms) {
   last = ms;
   requestAnimationFrame(frame);
 }
-brain.addEventListener('click', (e) => { const b = brain.getBoundingClientRect(); splash = { x: e.clientX - b.left, y: e.clientY - b.top }; stirredBrain += 400; });
+brain.addEventListener('click', (e) => { const b = brain.getBoundingClientRect(); splash = { x: e.clientX - b.left, y: e.clientY - b.top }; });
 addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') hand = null; });
 addEventListener('pointercancel', () => { hand = null; });
 
