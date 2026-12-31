@@ -13,33 +13,67 @@ const INK = '#0B0B0C', CHALK = '#F2EFEA', ORANGE = '#FF9F0A';
 let seed = 7;
 const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
 
-// ---- 27 thoughts, each filed the way the app's own rules file it. Where there
-// is no room for all, the rest goes into the list's last line ("und 5 weitere"). ----
+// ---- 10 thoughts, each filed the way the app's own rules file it, with the symbol
+// the app gives it (things to buy have none there: theirs are picked here).
+// The symbols are Lucide's (ISC license), as in the app. ----
+const ICONS = {
+  file: 'M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2zM14 2v5a1 1 0 0 0 1 1h5M10 9H8M16 13H8M16 17H8',
+  pill: 'M10.5 20.5l10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7ZM8.5 8.5l7 7',
+  phone: 'M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384',
+  mail: 'M22 7l-8.991 5.727a2 2 0 0 1-2.009 0L2 7M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  wash: 'M3 6h3M17 6h.01M5 2h14a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 13a5 5 0 1 0 10 0a5 5 0 1 0-10 0M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5',
+  pizza: 'M12 14l-1 1M13.75 18.25l-1.25 1.42M17.775 5.654a15.68 15.68 0 0 0-12.121 12.12M18.8 9.3a1 1 0 0 0 2.1 7.7M21.964 20.732a1 1 0 0 1-1.232 1.232l-18-5a1 1 0 0 1-.695-1.232A19.68 19.68 0 0 1 15.732 2.037a1 1 0 0 1 1.232.695z',
+  plug: 'M12 22v-5M15 8V2M17 8a1 1 0 0 1 1 1v4a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1zM9 8V2',
+  coffee: 'M10 2v2M14 2v2M16 8a1 1 0 0 1 1 1v8a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V9a1 1 0 0 1 1-1h14a4 4 0 1 1 0 8h-1M6 2v2',
+  doctor: 'M11 2v2M5 2v2M5 3H4a2 2 0 0 0-2 2v4a6 6 0 0 0 12 0V5a2 2 0 0 0-2-2h-1M8 15a6 6 0 0 0 12 0v-3M18 10a2 2 0 1 0 4 0a2 2 0 1 0-4 0',
+  gift: 'M12 7v14M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5M4 7h16a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1z',
+};
 const LISTS = [
-  ['d', 'Dringend', 3, [['Mahnung bezahlen', 'heute'], ['Rezept abholen', 'heute'], ['Probeabo kündigen', 'heute']]],
-  ['a', 'Aufgaben', 9, [['Post aufmachen', 'heute'], ['Mama zurückrufen', 'morgen'], ['Steuer machen', ''], ['Wäsche nochmal waschen', 'abends'], ['Tom antworten', 'morgen'], ['Retoure wegbringen', 'Fr'], ['Klamottenstuhl leeren', 'Sa'], ['Pfand wegbringen', 'Sa'], ['Pass verlängern', '']]],
-  ['e', 'Einkauf', 8, [['Klopapier', ''], ['Tiefkühlpizza', ''], ['Ohrstöpsel', ''], ['Ladekabel', ''], ['Kaffee', ''], ['Zahnpasta', ''], ['Spülmaschinentabs', ''], ['Batterien', '']]],
-  ['k', 'Termine', 7, [['Zahnarzt', 'Fr, 10:00'], ['Therapie', 'Do, 17:00'], ['Handwerker', 'Mi, 8:00'], ['TÜV', 'Mo, 8:00'], ['Kino mit Lisa', 'Mi, 20:00'], ['Zug nach Hamburg', 'Sa, 7:12'], ['Omas Geburtstag', 'So']]],
+  ['d', 'Dringend', [['Mahnung bezahlen', 'heute', 'file'], ['Rezept abholen', 'heute', 'pill']]],
+  ['a', 'Aufgaben', [['Mama zurückrufen', 'heute', 'phone'], ['Post aufmachen', 'heute', 'mail'], ['Wäsche aufhängen', 'heute Abend', 'wash']]],
+  ['e', 'Einkauf', [['Tiefkühlpizza', '', 'pizza'], ['Ladekabel', '', 'plug'], ['Kaffee', '', 'coffee']]],
+  ['k', 'Termine', [['Zahnarzt', 'Fr, 10:00', 'doctor'], ['Omas Geburtstag', 'Sonntag', 'gift']]],
 ];
 // What the app does with each of them.
 const DOES = { d: 'Meldet sich öfter.', a: 'Jede an ihrem Tag.', e: 'Landet von selbst hier.', k: 'Sagst du im Kalender.' };
-const THOUGHTS = [];
-LISTS.forEach(([c, , shownOf, items]) => items.forEach(([t], i) => THOUGHTS.push({ t, c, more: i >= shownOf })));
-
-/** Writes the four lists, two on each side of the head, [less] lines shorter
- * each: a small phone shows fewer. */
-function writeLists(less = 0) {
-  const list = ([c, name, most, items]) => {
-    let n = c === 'd' ? most : Math.max(2, most - less); if (items.length - n === 1) n++;     // one more takes no more room
-    items.forEach(([t], k) => { THOUGHTS.find((x) => x.t === t).more = k >= n; });
-    return `<section class="${c}"><h3>${name} <b>${items.length}</b></h3><p>${DOES[c]}</p><ul>${items.slice(0, n).map(([t, w]) => `<li><span>${t}</span>${w ? `<small>${w}</small>` : ''}</li>`).join('')}${items.length > n ? `<li class="more"><span>und ${items.length - n} weitere</span></li>` : ''}</ul></section>`;
-  };
-  $('#listsL').innerHTML = LISTS.slice(0, 2).map(list).join(''); $('#listsR').innerHTML = LISTS.slice(2).map(list).join('');
-}
-writeLists();
+/** c: its list's letter, l: its list's number, i: its place there, of n. */
+const THOUGHTS = LISTS.flatMap(([c, , items], l) => items.map(([t, , icon], i) => ({ t, c, l, i, n: items.length, path: new Path2D(ICONS[icon]) })));
 {
+  // The four lists, two on each side of the head.
+  const list = ([c, name, items]) => `<section class="${c}"><h3>${name} <b>${items.length}</b></h3><p>${DOES[c]}</p><ul>${items.map(([t, w, icon]) => `<li><i class="tile"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[icon]}"/></svg></i><div><span>${t}</span>${w ? `<small>${w}</small>` : ''}</div></li>`).join('')}</ul></section>`;
+  $('#listsL').innerHTML = LISTS.slice(0, 2).map(list).join(''); $('#listsR').innerHTML = LISTS.slice(2).map(list).join('');
   const order = THOUGHTS.map((x) => x.t).sort(() => rnd() - .5).join('  ·  ') + '  ·  ';
-  $('#tape').textContent = order + order;
+  $('#tape').textContent = order.repeat(6);
+}
+/** Draws a thought's symbol, [size] large, its left edge at x, its middle at y. */
+function drawIcon(g, path, x, y, size) { g.save(); g.translate(x, y - size / 2); g.scale(size / 24, size / 24); g.lineWidth = 2.1; g.stroke(path); g.restore(); }
+// Within a line: how large the symbol is and where the words begin, for words of size 1.
+const ICON = 1.16, LEAD = 1.5;
+/** A thought as pictures, symbol, words, and the card it becomes on its way (with its
+ * shadow), for a painter's sheet: sharp up to words of [fs] pixels. */
+function pictures(th, fs, w8 = 600) {
+  const pad = 4, is = fs * 1.5, w = widthOf(th.t, w8), cw = (LEAD + w + CARD[0]) * fs * .6, ch = CARD[1] * fs * .6, rim = ch * .6;      // (cards are plain: smaller will do)
+  const box = (g, x, y) => { const r = ch * .3, X = x + cw, Y = y + ch; g.beginPath(); g.moveTo(x + r, y); g.arcTo(X, y, X, Y, r); g.arcTo(X, Y, x, Y, r); g.arcTo(x, Y, x, y, r); g.arcTo(x, y, X, y, r); g.fill(); };
+  return {
+    w, fs, is, pad, cw, ch, rim, text: { w: w * fs + pad * 2, h: fs * 1.4, draw(g) { g.font = `${w8} ${fs}px ${FACE}`; g.fillText(th.t, pad, fs * .7); } }, icon: { w: is + pad * 2, h: is + pad * 2, draw(g) { drawIcon(g, th.path, pad, pad + is / 2, is); } },
+    card: { w: cw + 2, h: ch + 2, draw(g) { box(g, 1, 1); } }, shade: { w: cw + rim * 2, h: ch + rim * 2, draw(g) { g.shadowColor = '#fff'; g.shadowBlur = rim; g.shadowOffsetX = 6000; box(g, rim - 6000, rim); } },
+  };
+}
+// How much wider than its thought a card is, and how high, for words of size 1.
+const CARD = [1.5, 2.1];
+/** Puts such a thought: x, y is the middle of its symbol's left edge, [is] and [fs] how
+ * large symbol and words are, [gap] where the words begin, [dy] how much lower they
+ * sit; turned by [rot] round its middle. */
+function putThought(P, b, x, y, { is, fs, gap, dy = 0, rot = 0, a = 1, ia = a }, c) {
+  const W = gap + b.w * fs, cr = Math.cos(rot), sr = Math.sin(rot);
+  const one = (it, f, left, down, alpha) => { if (alpha < .01) return; const w = it.w * f, h = it.h * f, lx = left - W / 2 - b.pad * f, ly = down - h / 2; P.put(it, w * cr, w * sr, -h * sr, h * cr, x + W / 2 + lx * cr - ly * sr, y + lx * sr + ly * cr, c, alpha); };
+  one(b.icon, is / b.is, 0, 0, ia); one(b.text, fs / b.fs, gap, dy, a);
+}
+/** The card below it: what it flies over never shows through its words. */
+function putCard(P, b, x, y, { fs, gap, rot = 0, high = 1 }, c, a, shade = 0) {
+  if (a < .01) return; const W = gap + b.w * fs, cr = Math.cos(rot), sr = Math.sin(rot), kx = (W + CARD[0] * fs) / b.cw, ky = CARD[1] * fs * high / b.ch;
+  const one = (it, down, color, alpha) => { const w = it.w * kx, h = it.h * ky, lx = -w / 2, ly = down - h / 2; P.put(it, w * cr, w * sr, -h * sr, h * cr, x + W / 2 + lx * cr - ly * sr, y + lx * sr + ly * cr, color, alpha); };
+  if (shade) one(b.shade, fs * .3, ink, a * shade); one(b.card, 0, c, a);
 }
 
 // ---- the brain of the logo, as a window the thoughts are seen through ----
@@ -83,10 +117,10 @@ function fillBrain(rows) {
     for (let x = -rnd() * .12; x < 1;) {
       if (!bag.length) bag.push(...THOUGHTS.map((_, i) => i).sort(() => rnd() - .5));
       const th = THOUGHTS[bag.shift()], hot = th.c === 'd';
-      const w8 = hot ? 800 : [600, 600, 800][(rnd() * 3) | 0], w = widthOf(th.t, w8) * fs;
+      const w8 = hot ? 800 : [600, 600, 800][(rnd() * 3) | 0], w = (LEAD + widthOf(th.t, w8)) * fs;
       const part = [0, .25, .5, .75, 1].filter((k) => inside(x + w * k, mid)).length / 5;
       if (part) placed.push({ th, w8, fs, x, y: mid, w, part, a: hot ? 1 : [.72, .88, 1][(rnd() * 3) | 0], p: rnd() * 6.28, q: rnd() * 6.28, s: .5 + rnd() * 1.1, r: rnd() });
-      x += w + fs * .34;
+      x += w + fs * .5;
     }
     y += fs * 1.0;
   }
@@ -185,38 +219,38 @@ function readPlaces() {
   holdH = canHold.offsetHeight; canFree = canPhone.offsetTop + canTxt.offsetHeight - 16; placesMore(); placeStorm(); placeScenes();
 }
 const pageWide = () => stage.offsetWidth, placeTop = (el) => el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
+// A phone's stage is that much taller than its window at its smallest (site.css).
+const SLACK = 120;
 function measure() {
-  stageH = stage.offsetHeight; seenH = Math.min(stageH, innerHeight); lowFor = -1; lowEnd(innerHeight);
-  // As many lines as fit: on a computer beside the head, on a phone above and
-  // below it, with enough room for it in between.
-  const [L, R] = $$('.side', calm), narrow = pageWide() < 860, from = narrow ? placeTop(L) : 84, end = seenH - (narrow ? 58 : 34);
-  const tall = (side) => { const all = $$('section', side).map((x) => x.getBoundingClientRect()); return Math.max(...all.map((b) => b.bottom)) - Math.min(...all.map((b) => b.top)); };
-  let mid = 0;
-  for (let less = 0; less < 7; less++) {
-    writeLists(less); mid = end - from - tall(L) - tall(R);
-    if (narrow ? mid >= Math.min(stage.offsetWidth * .8, seenH * .44) : Math.max(tall(L), tall(R)) <= end - from) break;
-  }
+  const narrow = pageWide() <= 860; stageH = stage.offsetHeight; lowFor = -1; lowEnd(innerHeight);
+  // On a phone everything is laid out for the window at its smallest, so nothing
+  // moves into something else when the browser's bars come and go.
+  seenH = narrow ? stageH - SLACK : Math.min(stageH, innerHeight);
+  const s = stage.getBoundingClientRect(), L = $('#listsL').getBoundingClientRect(), R = $('#listsR').getBoundingClientRect(), mid = narrow ? R.top - lowShift - L.bottom : 0;
   stage.style.setProperty('--mid', `${Math.max(0, mid)}px`);
   const big = brainBox(stage.offsetWidth, seenH); sortBox = big;
-  if (narrow) { const S = Math.min(mid - 20, stage.offsetWidth * .84); sortBox = { S, ox: (stage.offsetWidth - S) / 2, oy: from + tall(L) + (mid - S) / 2 }; }
+  if (narrow) { const S = Math.min(mid - 20, stage.offsetWidth * .84); sortBox = { S, ox: (stage.offsetWidth - S) / 2, oy: L.bottom - s.top + (mid - S) / 2 }; }
   stage.style.setProperty('--s', `${big.S}px`);
   // Where each thought ends up: its line in the real list below the canvas.
-  const s = stage.getBoundingClientRect(); targets = new Map();
-  const spot = (li) => {
-    const b = $('span', li).getBoundingClientRect();
-    return { x: b.left - s.left, y: b.top - s.top + b.height / 2, fs: parseFloat(getComputedStyle(li).fontSize) };
-  };
-  LISTS.forEach(([c, , , items]) => {
-    const lines = $$(`.calm .${c} li`), last = lines[lines.length - 1];
-    items.forEach(([t], i) => targets.set(t, THOUGHTS.find((x) => x.t === t).more ? { ...spot(last), away: true } : spot(lines[i])));
+  targets = new Map(); const lines = $$('.side li');
+  THOUGHTS.forEach((th, i) => {
+    const li = lines[i], b = $('span', li).getBoundingClientRect(), g = $('svg', li).getBoundingClientRect(), y = g.top + g.height / 2;
+    targets.set(th.t, { li, x: g.left - s.left, y: y - s.top - (th.l > 1 ? lowShift : 0), is: g.width, gap: b.left - g.left, dy: b.top + b.height / 2 - y, fs: parseFloat(getComputedStyle(li).fontSize) });
   });
-  brainBox0 = big; counted = ''; readPlaces(); drawWords();
+  brainBox0 = big; readPlaces(); drawWords();
+}
+/** On a phone, when the browser's bars are gone: what sits at the lower end moves
+ * down into the room there, all of it together. */
+let lowShift = 0;
+function sink(vh, dt) {
+  const to = pageW <= 860 ? clamp(vh - (stageH - SLACK), 0, SLACK) : 0; if (Math.abs(to - lowShift) < .1) { if (to === lowShift) return; lowShift = to; } else lowShift = STILL ? to : mix(lowShift, to, 1 - Math.pow(.88, dt));
+  const v = lowShift ? `0 ${lowShift.toFixed(1)}px` : ''; $('#listsR').style.translate = wheelBox.style.translate = v; calmH.style.translate = lowShift ? `0 ${(lowShift / 2).toFixed(1)}px` : '';
 }
 
 /** Where the big brain sits on its stage: in the middle, with room for words on
  * both sides (a phone: above and below). */
 function brainBox(w, h) {
-  const narrow = w < 860; if (narrow) { const S = Math.min(w * .99, h * .633, (h - 325) * 1.055); return { S, narrow, ox: (w - S) / 2, oy: Math.max(h * .57 - S / 2, 216) }; }
+  const narrow = w <= 860; if (narrow) { const S = Math.min(w * .99, h * .633, (h - 325) * 1.055); return { S, narrow, ox: (w - S) / 2, oy: Math.max(h * .57 - S / 2, 216) }; }
   const side = $('#listsL'), S = Math.min(h * .78, h - 188, w - 2 * (side.offsetLeft + side.offsetWidth + 18));
   return { S, narrow, ox: (w - S) / 2, oy: Math.max(112, 72 + (h - 72 - 66 - S) / 2) };
 }
@@ -224,17 +258,20 @@ const floating = (p, t, noise) => (STILL ? [0, 0] : [Math.sin(t * p.s * 1.9 + p.
 
 const headPic = document.createElement('canvas');
 let miniAt = 0, blank = false;
-/** Every thought, drawn once in the size it has in the brain, and once more in
- * the size of its line in the list. */
+/** Every thought, drawn once in the size it has in the brain; the ones that fly to
+ * their list once more, larger, symbol and words apart. */
 function drawWords() {
   const { S } = brainBox(stageW, seenH), d = brainP.sharp(stageW, stageH), items = [];
-  const word = (p, fs, w8) => { const it = { w: widthOf(p.th.t, w8) * fs * d + PAD * 2, h: fs * d * 1.4, draw: (g) => { g.font = `${w8} ${fs * d}px ${FACE}`; g.fillText(p.th.t, PAD, fs * d * .7); } }; items.push(it); return it; };
-  for (const p of large) { p.pic = word(p, p.fs * S, p.w8); const goal = p.main && targets.get(p.th.t); p.end = goal ? word(p, goal.fs, 600) : null; }
+  const line = (g, p, fs, x, y) => { drawIcon(g, p.th.path, x, y, fs * ICON); g.font = `${p.w8} ${fs}px ${FACE}`; g.fillText(p.th.t, x + fs * LEAD, y); };
+  for (const p of large) {
+    const fs = p.fs * S * d; p.pic = { w: p.w * S * d + PAD * 2, h: fs * 1.4, draw: (g) => line(g, p, fs, PAD, fs * .7) }; items.push(p.pic);
+    if (p.main) { p.own = pictures(p.th, Math.max(targets.get(p.th.t).fs, p.fs * S) * 1.2 * d); items.push(p.own.text, p.own.icon, p.own.card); }
+  }
   brainP.sheet(0, sheet(items)); brainP.sheet(1, brainCover); blank = false;
   // The brain as a picture, for the flight through the glass.
   const px = Math.min(1500, Math.ceil(S * d)); headPic.width = headPic.height = px;
-  const g = headPic.getContext('2d'); g.textBaseline = 'middle';
-  for (const p of large) { g.globalAlpha = p.a; g.fillStyle = p.th.c === 'd' ? ORANGE : CHALK; g.font = `${p.w8} ${p.fs * px}px ${FACE}`; g.fillText(p.th.t, p.x * px, p.y * px); }
+  const g = headPic.getContext('2d'); g.textBaseline = 'middle'; g.lineCap = g.lineJoin = 'round';
+  for (const p of large) { g.globalAlpha = p.a; g.fillStyle = g.strokeStyle = p.th.c === 'd' ? ORANGE : CHALK; line(g, p, p.fs * px, p.x * px, p.y * px); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(brainMask, 0, 0, px, px); miniAt = 0;
   if (pageWide() <= 860) showMini(px);           // small enough to have it ready: no hitch when it sets off
 }
@@ -299,67 +336,68 @@ function stir(t, dt, top, S, ox, oy, narrow) {
   splash = null;
 }
 
-const chalk = tint(CHALK), orange = tint(ORANGE), ink = tint(INK), one = { x: 1, y: 1, w: 2, h: 2 }, whole = { x: 0, y: 0, w: N, h: N };
+const chalk = tint(CHALK), orange = tint(ORANGE), ink = tint(INK), slate = tint('#25221E'), white = tint('#FFFFFF'), one = { x: 1, y: 1, w: 2, h: 2 }, whole = { x: 0, y: 0, w: N, h: N };
+const soft = (v) => { v = clamp(v); return v * v * v * (v * (v * 6 - 15) + 10); };
+/** When a thought sets off, within its list's turn (0–1), and how long it is on its way. */
+const setsOff = (th) => (th.n === 2 ? .12 + th.i * .36 : .06 + th.i * .23), WAY = .5;
 /** The head and what comes out of it. Q is how far the sorting is, in lists: in
  * 0–1 the urgent ones light up and fly to their list, in 1–2 the tasks, … What
- * has its turn is orange, everything else steps back. */
+ * has its turn is orange, everything else steps back. One thought after the other:
+ * it grows, all its copies run together into it, then it flies to its line. */
 function drawBrain(t, dt) {
   const w = stageW, h = stageH; brainP.size(w, h);
-  if (Q >= 4) { if (!blank) { blank = true; brainP.clear(); } count(4); return; }     // the real lists have taken over
+  if (Q >= 4.1) { if (!blank) { blank = true; brainP.clear(); } THOUGHTS.forEach((th) => land(th, true)); count(4); return; }     // the real lists have taken over
   blank = false; brainP.clear();
   const from = brainBox0, z = easeIO(clamp(Q / .3)), S = mix(from.S, sortBox.S, z), ox = mix(from.ox, sortBox.ox, z), oy = mix(from.oy, sortBox.oy, z), all = S / from.S, d = brainP.d;
   const noise = STILL ? 0 : mix(2.6, 1.2, clamp(Q)) * awake, over = [];
   // What is being told lights up in there, the rest steps back for it.
   glow.forEach((v, i) => { glow[i] = mix(v, telling === i ? 1 : 0, 1 - Math.pow(.89, dt)); }); const hush = Math.max(...glow), dim = mix(1, .3, Math.max(clamp(Q / .14), hush * .75));
   if (!STILL) stir(t, Q < .3 ? dt : dt * .5, stuck(head, stageH), S, ox, oy, from.narrow);
-  const word = (it, k, x, y, c, a) => brainP.put(it, it.w / d * k, 0, 0, it.h / d * k, x - PAD / d * k, y - it.h / d * k / 2, c, a);
-  let landed = 0;
+  const word = (it, x, y, c, a) => brainP.put(it, it.w / d * all, 0, 0, it.h / d * all, x - PAD / d * all, y - it.h / d * all / 2, c, a);
   for (const p of large) {
-    const q = Q - p.c; if (q >= 1) continue;
-    const lit = Math.max(clamp(q / .16), glow[p.c]), goal = targets.get(p.th.t), hot = p.c === 0;
-    let x = ox + p.x * S, y = oy + p.y * S;
+    const th = p.th, q = Q - th.l, off = setsOff(th), k = STILL ? +(q > 0) : clamp((q - off) / WAY); if (p.main) land(th, k >= 1); if (k >= 1) continue;
+    const lit = Math.max(clamp(q / .12), glow[th.l]), hot = th.c === 'd'; let x = ox + p.x * S, y = oy + p.y * S;
     const [fx, fy] = floating(p, t, noise); x += fx + p.sx; y += fy + p.sy;
-    const k = q > 0 ? clamp((q - p.from) / (p.main ? .3 : .24)) : 0;
-    if (!k) {
-      const a = p.a && mix(p.a * (hot ? mix(1, .45, hush) : dim), 1, lit); if (!a) continue;
-      // On a phone the ones about to fly are too small to read: they grow first.
-      const zoom = p.main ? all * mix(1, Math.max(1, 13 / (p.fs * S)), clamp(q / .16)) : all; x -= p.w * S * (zoom / all - 1) / 2;
-      if (hot || !lit) word(p.pic, all, x, y, hot ? orange : chalk, a); else { word(p.pic, all, x, y, chalk, a * (1 - lit)); word(p.pic, all, x, y, orange, a * lit); }
-      // Stirred ones light up and may fly out of the head, but not over the words
-      // beside it; those whose turn it is shine through it.
-      const far = Math.hypot(p.sx, p.sy), past = Math.max(0, ox - x, x + p.w * S - ox - S), out = clamp((far - 5) / 24) * clamp(1.4 - past / 40) * (1 - clamp(Q / .14)), up = Math.max(out, p.part === 1 ? lit : 0);
-      if (up) over.push([p.pic, zoom, x, y, lit || hot ? orange : chalk, up]);
-    } else if (p.main) {
-      // On its way: a little larger, so it can be read, in a bow to its line.
-      const small = Math.max(p.fs * S, 13), e = easeIO(k), fs = mix(small, goal.fs, e) * (1 + .3 * Math.sin(Math.PI * e)), late = e > .5;
-      const X = mix(x - p.w * S * (small / (p.fs * S) - 1) / 2, goal.x, e), Y = mix(y, goal.y, e) - Math.sin(e * Math.PI) * 60 * (p.r - .2), a = goal.away ? 1 - clamp((e - .75) / .25) : 1, white = clamp((k - .82) / .18);
-      const it = late ? p.end : p.pic, zoom = fs / (late ? goal.fs : p.fs * from.S);
-      if (white < 1) over.push([it, zoom, X, Y, orange, a * (1 - white)]); if (white) over.push([it, zoom, X, Y, chalk, a * white]);
-      if (k > .9) landed++;
+    let a = p.a && mix(p.a * (hot ? mix(1, .45, hush) : dim), 1, lit);
+    if (p.main) {
+      const up = soft((q - off + .16) / .18); th.x = x + p.w * S / 2; th.y = y;
+      if (up) {
+        const f0 = p.fs * S, f1 = mix(f0, Math.max(f0, from.narrow ? 15 : 23), up), goal = targets.get(th.t), e = soft(k), bow = Math.sin(Math.PI * e);
+        const x0 = th.x - (LEAD + p.own.w) * f1 / 2, gy = goal.y + (th.l > 1 ? lowShift : 0), left = goal.x < x0 ? -1 : 1, big = 1 + .14 * bow;
+        // In a bow, turning a little, softly off and softly down.
+        over.push([p.own, mix(x0, goal.x, e), mix(y, gy, e) - bow * Math.min(90, Math.abs(goal.x - x0) * .22) * (p.r < .5 ? 1 : .45), { is: mix(ICON * f1, goal.is, e) * big, fs: mix(f1, goal.fs, e) * big, gap: mix(LEAD * f1, goal.gap, e) * big, dy: goal.dy * e, rot: bow * .05 * left, a: Math.max(up, a * lit) }, up * (1 - soft((k - .62) / .3))]);
+        a *= 1 - up;
+      }
     } else {
-      // The same thought a second and third time goes along and fades.
-      const e = k * k; over.push([p.pic, all * (1 - .25 * e), mix(x, goal.x, e * .55), mix(y, goal.y, e * .55), orange, (1 - k) * p.a]);
+      // The same thought a second and third time runs into the one that will fly.
+      const e = soft((q - off + .14) / .34); if (e >= 1) continue; x = mix(x, (th.x ?? x) - p.w * S / 2, e * .55); y = mix(y, th.y ?? y, e * .55); a *= 1 - e;
     }
+    if (a < .01) continue;
+    if (hot || !lit) word(p.pic, x, y, hot ? orange : chalk, a); else { word(p.pic, x, y, chalk, a * (1 - lit)); word(p.pic, x, y, orange, a * lit); }
+    // Stirred ones light up and may fly out of the head, but not over the words beside it.
+    const far = Math.hypot(p.sx, p.sy), past = Math.max(0, ox - x, x + p.w * S - ox - S), out = clamp((far - 5) / 24) * clamp(1.4 - past / 40) * (1 - clamp(Q / .14));
+    if (out) over.push([p.pic, x, y, null, lit || hot ? orange : chalk, out]);
   }
-  count(Math.floor(Q), landed);
+  count(Math.floor(Q));
   brainP.draw(0);
   // Seen through the brain: ink lies on everything around its lines.
   const cover = (it, x, y, W, H) => { if (W > 0 && H > 0) brainP.put(it, W, 0, 0, H, x, y, ink, 1); };
   cover(whole, ox, oy, S, S); cover(one, 0, 0, w, oy); cover(one, 0, oy + S, w, h - oy - S); cover(one, 0, oy, ox, S); cover(one, ox + S, oy, w - ox - S, S);
   brainP.draw(1);
-  for (const o of over) word(...o);
+  for (const [it, x, y, how, c, a] of over) if (how) { putCard(brainP, it, x, y, how, slate, c); putThought(brainP, it, x, y, how, orange); } else word(it, x, y, c, a);
   brainP.draw(0);
 }
 const glow = [0, 0, 0, 0]; let brainBox0 = sortBox, counted = '', telling = -1;
-/** What the lists say: list [at] has [landed] of its thoughts, those before all. */
-function count(at, landed = 0) {
-  const key = `${at} ${landed} ${Q > .04}`; if (key === counted) return; counted = key;
-  let left = 27;
-  LISTS.forEach(([c, , , items], i) => {
-    const el = $(`.calm .${c}`), n = i < at ? items.length : i === at ? landed : 0; left -= n;
-    $('h3 b', el).textContent = n; el.classList.toggle('now', i === at && Q > .04); el.classList.toggle('was', i < at);
+/** It has arrived: from here on its line in the list shows it. */
+function land(th, there) { if (!!th.there === there) return; th.there = there; targets.get(th.t).li.classList.toggle('on', there); }
+/** What the lists say: list [at] has its turn. */
+function count(at) {
+  const key = `${at} ${THOUGHTS.map((th) => +!!th.there).join('')} ${Q > .04}`; if (key === counted) return; counted = key;
+  LISTS.forEach(([c], i) => {
+    const el = $(`.calm .${c}`); $('h3 b', el).textContent = THOUGHTS.filter((th) => th.l === i && th.there).length;
+    el.classList.toggle('now', i === at && Q > .04); el.classList.toggle('was', i < at);
   });
-  leftB.textContent = left;
+  leftB.textContent = THOUGHTS.filter((th) => !th.there).length;
 }
 
 // ---- the hand: a mouse, or a finger while it is down ----
@@ -371,32 +409,35 @@ addEventListener('pointermove', (e) => {
 }, { passive: true });
 document.addEventListener('pointerleave', () => { hand = null; });
 
-// ---- numbers and letters that decode ----
-const specs = $$('[data-s]').map((el) => ({ el, n: +el.dataset.s, parts: [...el.children].map((x) => [x, x.textContent]), end: 0 }));
-/** The first [told] lines are there; a new one spells itself out. */
-function decode(now, told) {
-  for (const s of specs) {
-    const on = s.n < told; if (on !== !!s.end) { s.end = on ? now + 480 : 0; s.el.classList.toggle('on', on); }
-    s.el.classList.toggle('last', s.n === told - 1); if (!on) continue;
-    const left = clamp((s.end - now) / 480);
-    for (const [el, t] of s.parts) {
-      const say = left > 0 && !STILL ? [...t].map((c, n) => (c === ' ' || n / t.length < 1 - left ? c : (t.length < 3 ? '0123456789' : 'aeimnorstu')[(Math.random() * 10) | 0])).join('') : t;
-      if (el.textContent !== say) el.textContent = say;
-    }
-  }
-}
+// ---- what kind of day it is, line by line ----
+const specs = $$('[data-s]').map((el) => [el, +el.dataset.s]); let toldNow = -1;
+/** The first [told] lines are there. */
+function tell(told) { if (told === toldNow) return; toldNow = told; specs.forEach(([el, n]) => { el.classList.toggle('on', n < told); el.classList.toggle('last', n === told - 1); }); }
 
 // ---- one loop for everything that moves ----
-const wheel = $$('.wheel li'), leftB = $('#left'), specBox = $('#spec'), wheelBox = $('.wheel');
+const wheel = $$('.wheel li'), leftB = $('#left'), specBox = $('#spec'), wheelBox = $('.wheel'), calmH = $('.calm h2');
 const split = $('.split'), la = $('.split .a'), lb = $('.split .b');
 let start = 0, lastSort = '', lastY = scrollY, scrolledAt = 0, chaosFrom = 0;
 /** What the scrolling through the head is for: so much of it for the chaos, so much
  * for each list that is sorted. */
-const sorting = (run) => (pageW <= 860 ? [run * .08, run * .21] : [run * .25, run * .15]);
+const sorting = (run) => (swiping() ? [run * .08, run * .21] : [run * .21, run * .09]);
+/** The sorting takes its time, however fast you scroll. So the page waits for it: the
+ * head stands still while there is scrolling left for it, so putting the page back
+ * to where the last list began cannot be seen. Once all is sorted and was there for
+ * a moment, it goes on; coming from below nothing waits. */
+let calmAt = 0;
+function waitForIt(ms, vh) {
+  if (STILL || swiping()) return;
+  const run = placeOf(head).h - stageH, [stay, each] = sorting(run), from = Math.ceil(headTop + stay + each * 4.2), to = Math.floor(headTop + run - vh * .25);
+  if (Y > headTop + run) { Q = 4.2; calmAt = calmAt || 1; }
+  if (Q < 4) calmAt = 0; else calmAt = calmAt || ms;
+  if (Y <= from || Y >= to) return;
+  Y = calmAt && ms - calmAt > 1100 && lastY <= from ? to : from; scrollTo({ top: Y, behavior: 'instant' }); lastY = Y;
+}
 function frame(ms) {
   if (!start) start = ms;
-  glide(Math.min(.05, (ms - last) / 1000)); const t = ms / 1000, y = Y, vh = innerHeight, dt60 = Math.min(3, (ms - last) / 16.7 || 1);
-  lowEnd(vh); if (y !== lastY) scrolledAt = ms;
+  glide(Math.min(.05, (ms - last) / 1000)); lowEnd(innerHeight); waitForIt(ms, innerHeight); const t = ms / 1000, y = Y, vh = innerHeight, dt60 = Math.min(3, (ms - last) / 16.7 || 1);
+  if (y !== lastY) scrolledAt = ms;
   // Whether a hand counts for the phones: it has to move itself, a page that
   // scrolls below it is no hand.
   handWarm = hand && hand.at > scrolledAt + 60 ? 1 : 0; let through = true; sloshed = clamp(y - lastY, -70, 70); lastY = y;
@@ -418,20 +459,20 @@ function frame(ms) {
     // day it is, line by line. Then it is sorted, one list after the other, as
     // far as you scroll; never faster than one can watch.
     const [stay, each] = sorting(hH - stageH), dt = Math.min(.05, (ms - last) / 1000);
-    const to = STILL ? (-hTop > vh * .3 ? 4.2 : 0) : clamp((-hTop - stay) / each, 0, 4.2);
-    Q = STILL || swiping() ? to : Q + clamp((to - Q) * (1 - Math.pow(.86, dt60)), -dt * 2, dt * .85);
-    if (Math.abs(to - Q) < .002) Q = to;
+    const to = STILL ? (-hTop > vh * .3 ? 4.2 : 0) : clamp((-hTop - stay) / each, 0, 4.2), goal = to > 3.9 ? 4.2 : to;
+    Q = STILL || swiping() ? goal : Q + clamp((goal - Q) * (1 - Math.pow(.86, dt60)), -dt * 2, dt * .55);
+    if (Math.abs(goal - Q) < .002) Q = goal;
     const there = STILL ? hTop < vh * .45 : through;
-    awake = there ? Math.min(1, awake + dt * 2.2) : 0;
-    if (there) drawBrain(t, dt60); else { Q = 0; count(0); }      // back on the phone's screen: nothing is sorted
+    awake = there ? Math.min(1, awake + dt * 2.2) : 0; sink(vh, dt60);
+    if (there) drawBrain(t, dt60); else if (Q || toldNow > 0) { Q = 0; THOUGHTS.forEach((th) => land(th, false)); count(0); }      // back on the phone's screen: nothing is sorted
     const chaos = there ? 1 - clamp((Q - .02) / .08) : 0;
     // On a phone the lines come by themselves, and then so does the sorting, once.
     chaosFrom = there ? chaosFrom || ms : 0; const own = ms - chaosFrom - 250;
-    const told = !there ? 0 : STILL ? 6 : pageW <= 860 ? Math.min(6, Math.floor(own / 1000) + 1) : Math.floor((-hTop / stay - .01) / .145);
-    decode(ms, told); telling = pageW <= 860 && !STILL && Q < .02 ? { 3: 0, 4: 3, 5: 2 }[told] ?? -1 : -1;
+    const told = !there ? 0 : STILL ? 6 : pageW <= 860 ? Math.min(6, Math.floor(own / 1000) + 1) : -hTop < stay * .01 ? 0 : Math.max(toldNow, Math.floor((-hTop / stay - .01) / .145));
+    tell(told); telling = pageW <= 860 && !STILL && Q < .02 ? { 3: 0, 4: 3, 5: 2 }[told] ?? -1 : -1;
     if (Q > 3) sorted = true;
     if (swiping() && there && !sorted && !finger && !going && own > 6600 && scenes[sceneAt(Y)]?.name === 'chaos') { sorted = true; play(sceneAt(Y) + 1); }
-    const st = Q < .04 ? 0 : Q < 3.95 ? 1 : 2; specBox.style.opacity = chaos; wheelBox.style.opacity = there ? 1 : 0;
+    const st = Q < .04 ? 0 : Q < 4.05 ? 1 : 2; specBox.style.opacity = chaos; wheelBox.style.opacity = there ? 1 : 0;
     const key = `${st} ${Q >= 4}`;
     if (key !== lastSort) { lastSort = key; wheel.forEach((w, i) => w.classList.toggle('on', i === st)); stage.classList.toggle('sorting', st === 1); calm.classList.toggle('on', st > 0); calm.classList.toggle('set', st === 2); }
   }
@@ -464,7 +505,7 @@ const CAN = [
 const can = $('.can'), canList = $('#canList'), canScreen = $('#canScreen');
 canList.innerHTML = CAN.map(([, name, text], i) => `<li><button aria-expanded="false" aria-controls="can${i}">${name}</button><div class="more" id="can${i}"><p>${text}</p></div><i class="time"><b></b></i></li>`).join('');
 $('#canDots').innerHTML = CAN.map(() => '<i></i>').join('');
-const film = (name, ext) => (window.FILMS && window.FILMS[`${name}.${ext}`]) || `assets/app/${name}.${ext}`;
+const film = (name, ext) => (window.FILMS && window.FILMS[`${name}.${ext}`]) || `assets/app/${name}.${ext}?v=9cc6f0bc`;
 heroFilm.poster = film(STILL ? 'hero-full' : 'hero', 'jpg'); if (!STILL) heroFilm.src = film('hero', 'mp4');
 canScreen.insertAdjacentHTML('beforeend', CAN.map(([k, name]) => `<video muted playsinline loop preload="none" aria-label="So sieht das in der App aus: ${name}" data-k="${k}"></video>`).join(''));
 const films = $$('video', canScreen), canItems = $$('li', canList), canDots = $$('i', $('#canDots')), canTimes = $$('.time b', canList);
@@ -519,20 +560,23 @@ function drawCan(vh, t, dt) {
 // ---- go ----
 const there = new Promise((ok) => document.addEventListener('DOMContentLoaded', ok));
 Promise.all([there, ...[400, 600, 800].map((w) => document.fonts.load(`${w} 20px "Atkinson Hyperlegible Next"`))]).finally(() => {
-  large = fillBrain(innerWidth < 860 ? 32 : 38);
-  // One of each thing the app can take becomes its line; the rest fades.
-  const seen = new Set(), turn = (p) => { const c = LISTS.findIndex((l) => l[0] === p.th.c), all = LISTS[c][3]; p.c = c; p.from = p.main ? .18 + .5 * all.findIndex(([t]) => t === p.th.t) / (all.length - 1) : .22 + p.r * .5; };
-  [...large].sort((a, b) => b.fs - a.fs).forEach((p) => { if (p.part === 1 && !seen.has(p.th.t)) { seen.add(p.th.t); p.main = true; } });
+  large = fillBrain(innerWidth <= 860 ? 27 : 32);
+  // One of each becomes its line, the rest runs into it.
+  // A list's thoughts start apart from each other, the first ones nearest to it, so
+  // none flies through the next.
+  const seen = new Set(), apart = (p) => { const u = (p.th.i + .5) / p.th.n; return p.fs * 9 - Math.abs(p.y - mix(.16, .84, innerWidth <= 860 && p.th.l > 1 ? 1 - u : u)); };
+  [...large].sort((a, b) => apart(b) - apart(a)).forEach((p) => { if (p.part === 1 && !seen.has(p.th.t)) { seen.add(p.th.t); p.main = true; } });
   // Any thought that found no room starts from the middle of the head.
-  THOUGHTS.forEach((th) => { if (!seen.has(th.t)) large.push({ th, w8: 600, fs: .02, x: .45, y: .5, w: .1, part: 1, a: 0, p: 0, q: 0, s: 1, r: .5, main: true }); });
-  large.forEach((p) => { turn(p); p.sx = p.sy = p.ux = p.uy = 0; });
+  THOUGHTS.forEach((th) => { if (!seen.has(th.t)) large.push({ th, fs: .02, x: .45, y: .5, w: .1, part: 1, a: 0, p: 0, q: 0, s: 1, r: .5, main: true }); });
+  // (First in the row: the others look where it is.)
+  large.sort((a, b) => !!b.main - !!a.main).forEach((p) => { p.sx = p.sy = p.ux = p.uy = 0; if (p.main) p.w8 = 600; });
   measure(); measureMore(); requestAnimationFrame(frame);
   // A line more somewhere, and everything below it is elsewhere.
-  new ResizeObserver(() => readPlaces()).observe($('main'));
+  new ResizeObserver(() => (stage.offsetHeight !== stageH || stage.offsetWidth !== stageW ? measure() : readPlaces())).observe($('main'));
 });
 // On a phone the browser's bar comes and goes while scrolling: nothing gets another size then.
 let rs = 0, wide = innerWidth, high = innerHeight;
 addEventListener('resize', () => { clearTimeout(rs); rs = setTimeout(() => {
-  if (innerWidth === wide && Math.abs(innerHeight - high) < 160 && matchMedia('(hover:none)').matches) return readPlaces();
+  if (innerWidth === wide && Math.abs(innerHeight - high) < 160 && matchMedia('(hover:none)').matches && stage.offsetHeight === stageH) return readPlaces();
   wide = innerWidth; high = innerHeight; measure(); measureMore();
 }, 150); });

@@ -31,7 +31,7 @@ function placeScenes() {
   // The head and as much of the phone below it as fits: where the thoughts go in.
   const pour = Math.max(box(mind).top - 66, home.y - phone.offsetHeight / 2 - vh / 2);
   add(0, 900, .2); if (pour > 60 && dive - pour > 200) add(pour, 900, .2); add(dive, 900, .2);
-  add(headTop + stay * .96, 430, .32, { name: 'chaos', give: .45 }); add(headTop + stay + each * 4.2, each * .68, .34, { name: 'calm', give: .5 });
+  add(headTop + stay * .96, 430, .32, { name: 'chaos', give: .45 }); add(headTop + stay + each * 4.2, each * .55, .34, { name: 'calm', give: .5 });
   steps(can, holdH, CAN.length, 1500, .15, [760, .28]); add(box($('.after')).top, 900, .22);
   steps(own, quizH, QUESTIONS.length, 1300, .17, [800, .25]); add(box(withS).top, 900, .22, { to: box(me).top - vh });
   steps(me, faceC.offsetHeight, path.length, 900, .22, [500, .3, .5], vh * .45); add(box($('.safe')).top, 900, .22, { to: end });
@@ -120,7 +120,7 @@ function settle(f, v) {
   let i = dir > 0 ? f.hi : dir < 0 ? f.lo : -1; if (f.base >= 0 && dir * net <= 0) i = f.base;
   if (i < 0) i = Math.abs(scenes[f.hi].from - Y) < Math.abs(Y - scenes[f.lo].to) ? f.hi : f.lo;
   // Swiped again while it plays: a little quicker, please.
-  play(i, v, f.was && f.was.to === i ? 2.6 : 1);
+  play(i, v, f.was && f.was.to === i ? (scenes[i].name === 'calm' ? 1.4 : 2.6) : 1);
 }
 /** Shows one film sliding up after the other, along with the finger; [s] as in [along]. */
 const reels = new Set();

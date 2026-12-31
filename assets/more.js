@@ -342,11 +342,11 @@ for (const link of [$('#betaTop'), picks]) link.addEventListener('click', (e) =>
   e.preventDefault(); $('#mitmachen').scrollIntoView({ behavior: 'instant' });
 });
 if (!STILL) {
-  // From 27 down to 0, once.
-  const zero = $('#zero'); zero.textContent = 27;
+  // From all of them down to 0, once.
+  const zero = $('#zero'); zero.textContent = THOUGHTS.length;
   new IntersectionObserver((all, eye) => {
     if (!all.some((e) => e.isIntersecting)) return; eye.disconnect(); const from = performance.now();
-    const step = (now) => { const k = clamp((now - from) / 1500), n = String(Math.round(27 * (1 - easeOut(k)))); if (zero.textContent !== n) zero.textContent = n; if (k < 1) requestAnimationFrame(step); };
+    const step = (now) => { const k = clamp((now - from) / 1500), n = String(Math.round(THOUGHTS.length * (1 - easeOut(k)))); if (zero.textContent !== n) zero.textContent = n; if (k < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }, { threshold: 1, rootMargin: '0px 0px -20% 0px' }).observe(zero);
 }
