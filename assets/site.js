@@ -5,7 +5,7 @@ const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const mix = (a, b, t) => a + (b - a) * t;
 const easeOut = (t) => 1 - Math.pow(1 - t, 4);
 const easeIO = (t) => (t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const STILL = matchMedia('(prefers-reduced-motion: reduce)').matches, MOUSE = matchMedia('(hover:hover)').matches;
 const FACE = '"Atkinson Hyperlegible Next", system-ui, sans-serif';
 const INK = '#0B0B0C', CHALK = '#F2EFEA', ORANGE = '#FF9F0A';
 
@@ -101,9 +101,11 @@ function placeOf(el) {
   if (!p) { const b = el.getBoundingClientRect(); places.set(el, p = { top: b.top + scrollY, left: b.left, w: b.width, h: b.height }); }
   return p;
 }
+/** How far the page is scrolled: read once a frame, or set by a finger (swipe.js). */
+let Y = scrollY;
 /** The top of [el] in the window; of something that sticks: while it stays in [around]. */
-const topOf = (el) => placeOf(el).top - scrollY;
-const stuck = (around, h) => { const p = placeOf(around); return p.top - scrollY + clamp(scrollY - p.top, 0, Math.max(0, p.h - h)); };
+const topOf = (el) => placeOf(el).top - Y;
+const stuck = (around, h) => { const p = placeOf(around); return p.top - Y + clamp(Y - p.top, 0, Math.max(0, p.h - h)); };
 
 // ---- the iPhones: 300 x 628 units with an edge of 34, as the real one's
 // 70.6 x 146.6 x 8.25 mm. The edge is made of narrow walls, each with the
@@ -179,7 +181,7 @@ function readPlaces() {
     while (e && e !== room) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
     p.x = x + placeOf(room.closest('section')).left; p.y = y;
   });
-  holdH = canHold.offsetHeight; canFree = canPhone.offsetTop + canTxt.offsetHeight - 16; placesMore();
+  holdH = canHold.offsetHeight; canFree = canPhone.offsetTop + canTxt.offsetHeight - 16; placesMore(); placeScenes();
 }
 const pageWide = () => stage.offsetWidth, placeTop = (el) => el.getBoundingClientRect().top - stage.getBoundingClientRect().top;
 function measure() {
@@ -219,6 +221,8 @@ function brainBox(w, h) {
 }
 const floating = (p, t, noise) => (STILL ? [0, 0] : [Math.sin(t * p.s * 1.9 + p.p) * noise * (1 + p.r), Math.cos(t * p.s * 2.2 + p.q) * noise]);
 
+const headPic = document.createElement('canvas');
+let miniAt = 0, blank = false;
 /** Every thought, drawn once in the size it has in the brain, and once more in
  * the size of its line in the list. */
 function drawWords() {
@@ -231,21 +235,22 @@ function drawWords() {
   const g = headPic.getContext('2d'); g.textBaseline = 'middle';
   for (const p of large) { g.globalAlpha = p.a; g.fillStyle = p.th.c === 'd' ? ORANGE : CHALK; g.font = `${p.w8} ${p.fs * px}px ${FACE}`; g.fillText(p.th.t, p.x * px, p.y * px); }
   g.globalAlpha = 1; g.globalCompositeOperation = 'destination-in'; g.drawImage(brainMask, 0, 0, px, px); miniAt = 0;
+  if (pageWide() <= 860) showMini(px);           // small enough to have it ready: no hitch when it sets off
 }
-const headPic = document.createElement('canvas');
-let miniAt = 0, blank = false;
 /** The brain on the phone's screen: the whole picture, or half of it while it is small. */
 function showMini(px) {
   const full = headPic.width, want = px < full * .45 ? full >> 1 : full; if (want === miniAt) return; miniAt = want;
   mini.width = mini.height = want; mini.getContext('2d').drawImage(headPic, 0, 0, want, want);
 }
 
+/** Where the flight begins: the phone is still in its place. */
+const diveFrom = (vh) => Math.max(24, headTop - vh * .92);
 /** Scrolling flies through the phone's glass: the phone comes closer until its
  * edge has passed the window's, and the brain on it is the big one below. */
 function dive(y, vh, t, dt) {
   const u = PHONES.get(phone).w / 300, W = pageW, H = Math.max(vh, stageH), M = 271 * u;
   const { S, ox, oy } = brainBox(stageW, seenH), bx = ox + S / 2, by = oy + S / 2;
-  const from = Math.max(24, headTop - vh * .92), k = STILL ? 0 : clamp((y - from) / (headTop - from)), e = Math.pow(k, 1.55);
+  const from = diveFrom(vh), k = STILL ? 0 : clamp((y - from) / (headTop - from)), e = Math.pow(k, 1.55);
   const inside = !STILL && k >= 1;
   phone.style.visibility = inside ? 'hidden' : ''; brain.style.opacity = STILL || inside ? 1 : 0;
   if (inside) return true;
@@ -258,7 +263,7 @@ function dive(y, vh, t, dt) {
   const tx = mix(x0, bx, way), ty = mix(y0, by, way), q = clamp(k / .72), still = 1 - easeOut(q);
   pose(phone, t, dt, {
     top: -y, rx: 5 * still, ry: 19 * still - Math.sin(Math.PI * q) * 15 * (1 - q), rz: 2 * still, hold: 1 - q, scale: s,
-    move: k ? `translate(${(tx - home.x).toFixed(1)}px, ${(ty + at * s - (home.y - y)).toFixed(1)}px)` : '',
+    move: k ? `translate(${(tx - home.x).toFixed(1)}px, ${(ty + at * s - (home.y - scrollY)).toFixed(1)}px)` : '',
   });
   mini.style.transform = `scale(${(size / (M * s)).toFixed(4)})`; if (k > .02) showMini(size * brainP.sharp(stageW, stageH));
   // The app steps back, and what it is made for comes up behind it.
@@ -276,11 +281,12 @@ function stir(t, dt, top, S, ox, oy, narrow) {
   let at = hand && { x: hand.x, y: hand.y - top, vx: hand.vx, vy: hand.vy };
   const on = at && inside((at.x - ox) / S, (at.y - oy) / S);
   if (on) stirredBrain += Math.hypot(at.vx, at.vy);
-  // Nobody has touched them yet: the ring shows how, back and forth, and says so.
+  // No mouse has been in there yet: the ring shows how, back and forth, and says so.
+  // (On a phone nothing has to be tried: the thoughts give way to a finger anyway.)
   const c = t / 3.6, i = Math.floor(c), go = easeIO(clamp((c - i) * 3.6 / 2.5)), q = i % 2 ? 1 - go : go;
   const x = ox + S * (.3 + .4 * q), y = oy + S * (.44 + .13 * Math.sin(q * 6.28)), vx = (x - ghostX) / dt, vy = (y - ghostY) / dt; ghostX = x; ghostY = y;
-  const show = stirredBrain < 700 && !on; if (show && Math.abs(vx) + Math.abs(vy) < 60) at = { x, y, vx, vy };
-  ring.by = show ? 'show' : on ? 'hand' : ''; if (ring.by) { ring.x = show ? x : hand.x; ring.y = show ? y : hand.y - top; }
+  const show = MOUSE && !narrow && stirredBrain < 700 && !on; if (show && Math.abs(vx) + Math.abs(vy) < 60) at = { x, y, vx, vy };
+  ring.by = show ? 'show' : on && MOUSE && !narrow ? 'hand' : ''; if (ring.by) { ring.x = show ? x : hand.x; ring.y = show ? y : hand.y - top; }
   const n = Math.min(2, dt), R = narrow ? 92 : 170, speed = at ? Math.min(34, Math.hypot(at.vx, at.vy)) : 0, drag = Math.pow(.9, n);
   for (const p of large) {
     const x = ox + p.x * S + p.sx, y = oy + p.y * S + p.sy, w = p.w * S;
@@ -310,20 +316,22 @@ function drawBrain(t, dt) {
   if (Q >= 4) { if (!blank) { blank = true; brainP.clear(); } count(4); return; }     // the real lists have taken over
   blank = false; brainP.clear();
   const from = brainBox0, z = easeIO(clamp(Q / .3)), S = mix(from.S, sortBox.S, z), ox = mix(from.ox, sortBox.ox, z), oy = mix(from.oy, sortBox.oy, z), all = S / from.S, d = brainP.d;
-  const noise = STILL ? 0 : mix(2.6, 1.2, clamp(Q)) * awake, dim = mix(1, .3, clamp(Q / .14)), over = [];
+  const noise = STILL ? 0 : mix(2.6, 1.2, clamp(Q)) * awake, over = [];
+  // What is being told lights up in there, the rest steps back for it.
+  glow.forEach((v, i) => { glow[i] = mix(v, telling === i ? 1 : 0, 1 - Math.pow(.89, dt)); }); const hush = Math.max(...glow), dim = mix(1, .3, Math.max(clamp(Q / .14), hush * .75));
   if (!STILL) stir(t, Q < .3 ? dt : dt * .5, stuck(head, stageH), S, ox, oy, from.narrow);
   const word = (it, k, x, y, c, a) => brainP.put(it, it.w / d * k, 0, 0, it.h / d * k, x - PAD / d * k, y - it.h / d * k / 2, c, a);
   let landed = 0;
   for (const p of large) {
     const q = Q - p.c; if (q >= 1) continue;
-    const lit = clamp(q / .16), goal = targets.get(p.th.t), hot = p.c === 0;
+    const lit = Math.max(clamp(q / .16), glow[p.c]), goal = targets.get(p.th.t), hot = p.c === 0;
     let x = ox + p.x * S, y = oy + p.y * S;
     const [fx, fy] = floating(p, t, noise); x += fx + p.sx; y += fy + p.sy;
     const k = q > 0 ? clamp((q - p.from) / (p.main ? .3 : .24)) : 0;
     if (!k) {
-      const a = p.a && mix(p.a * (hot ? 1 : dim), 1, lit); if (!a) continue;
+      const a = p.a && mix(p.a * (hot ? mix(1, .45, hush) : dim), 1, lit); if (!a) continue;
       // On a phone the ones about to fly are too small to read: they grow first.
-      const zoom = p.main ? all * mix(1, Math.max(1, 13 / (p.fs * S)), lit) : all; x -= p.w * S * (zoom / all - 1) / 2;
+      const zoom = p.main ? all * mix(1, Math.max(1, 13 / (p.fs * S)), clamp(q / .16)) : all; x -= p.w * S * (zoom / all - 1) / 2;
       if (hot || !lit) word(p.pic, all, x, y, hot ? orange : chalk, a); else { word(p.pic, all, x, y, chalk, a * (1 - lit)); word(p.pic, all, x, y, orange, a * lit); }
       // Stirred ones light up and may fly out of the head, but not over the words
       // beside it; those whose turn it is shine through it.
@@ -350,7 +358,7 @@ function drawBrain(t, dt) {
   for (const o of over) word(...o);
   brainP.draw(0);
 }
-let brainBox0 = sortBox, counted = '';
+const glow = [0, 0, 0, 0]; let brainBox0 = sortBox, counted = '', telling = -1;
 /** What the lists say: list [at] has [landed] of its thoughts, those before all. */
 function count(at, landed = 0) {
   const key = `${at} ${landed} ${Q > .04}`; if (key === counted) return; counted = key;
@@ -471,10 +479,13 @@ function decode(now, told) {
 // ---- one loop for everything that moves ----
 const stirHint = $('#stir'), wheel = $$('.wheel li'), leftB = $('#left'), specBox = $('#spec'), wheelBox = $('.wheel');
 const split = $('.split'), la = $('.split .a'), lb = $('.split .b');
-let start = 0, lastSort = '', lastY = scrollY, scrolledAt = 0;
+let start = 0, lastSort = '', lastY = scrollY, scrolledAt = 0, chaosFrom = 0;
+/** What the scrolling through the head is for: so much of it for the chaos, so much
+ * for each list that is sorted. */
+const sorting = (run) => (pageW <= 860 ? [run * .08, run * .21] : [run * .25, run * .15]);
 function frame(ms) {
   if (!start) start = ms;
-  const t = ms / 1000, y = scrollY, vh = innerHeight, dt60 = Math.min(3, (ms - last) / 16.7 || 1);
+  glide(Math.min(.05, (ms - last) / 1000)); const t = ms / 1000, y = Y, vh = innerHeight, dt60 = Math.min(3, (ms - last) / 16.7 || 1);
   lowEnd(vh); if (y !== lastY) scrolledAt = ms;
   // How much a hand counts for the phones: it has to move itself, a page that
   // scrolls below it is no hand; one that rests lets go.
@@ -485,7 +496,8 @@ function frame(ms) {
   if (!STILL && heroFilm.paused === (y < headTop - vh * .5) && !heroFilm.dataset.held) { if (heroFilm.paused) heroFilm.play().catch(() => { heroFilm.dataset.held = 1; }); else heroFilm.pause(); }
   if (y < vh * 1.7) {
     if (!STILL) {
-      const s = clamp((Math.min(innerWidth < 860 ? .5 : .72, placeOf(split).top / vh) - topOf(split) / vh) / .55);
+      // On a phone the headline makes way as soon as the phone sets off.
+      const s = pageW <= 860 ? clamp((y - diveFrom(vh)) / (vh * .3)) : clamp((Math.min(.72, placeOf(split).top / vh) - topOf(split) / vh) / .55);
       la.style.transform = `translateX(${-easeIO(s) * 105}vw)`; lb.style.transform = `translateX(${easeIO(s) * 105}vw)`;
     }
     const n = 21 + Math.min(6, Math.floor((ms - start) / 700));
@@ -497,16 +509,21 @@ function frame(ms) {
     // First the chaos is alone, to play with, and scrolling tells what kind of
     // day it is, line by line. Then it is sorted, one list after the other, as
     // far as you scroll; never faster than one can watch.
-    const run = hH - stageH, narrow = pageW < 860, stay = run * (narrow ? .3 : .25), dt = Math.min(.05, (ms - last) / 1000);
-    const to = STILL ? (-hTop > vh * .3 ? 4.2 : 0) : clamp((-hTop - stay) / (run * .15), 0, 4.2);
-    Q = STILL ? to : Q + clamp((to - Q) * (1 - Math.pow(.86, dt60)), -dt * 2.4, dt * 1.1);
+    const [stay, each] = sorting(hH - stageH), dt = Math.min(.05, (ms - last) / 1000);
+    const to = STILL ? (-hTop > vh * .3 ? 4.2 : 0) : clamp((-hTop - stay) / each, 0, 4.2);
+    Q = STILL || swiping() ? to : Q + clamp((to - Q) * (1 - Math.pow(.86, dt60)), -dt * 2.4, dt * 1.1);
     if (Math.abs(to - Q) < .002) Q = to;
     const there = STILL ? hTop < vh * .45 : through;
     awake = there ? Math.min(1, awake + dt * 2.2) : 0;
     if (there) drawBrain(t, dt60); else { Q = 0; count(0); }      // back on the phone's screen: nothing is sorted
     const chaos = there ? 1 - clamp((Q - .02) / .08) : 0;
     stirHint.style.opacity = STILL || !ring.by ? 0 : chaos; if (chaos && !STILL) { stirHint.classList.toggle('told', ring.by === 'hand'); stirHint.style.transform = `translate(${ring.x.toFixed(1)}px, ${ring.y.toFixed(1)}px)`; }
-    decode(ms, !there ? 0 : STILL ? 6 : Math.floor((-hTop / stay - .01) / .145));
+    // On a phone the lines come by themselves, and then so does the sorting, once.
+    chaosFrom = there ? chaosFrom || ms : 0; const own = ms - chaosFrom - 250;
+    const told = !there ? 0 : STILL ? 6 : pageW <= 860 ? Math.min(6, Math.floor(own / 1000) + 1) : Math.floor((-hTop / stay - .01) / .145);
+    decode(ms, told); telling = pageW <= 860 && !STILL && Q < .02 ? { 3: 0, 4: 3, 5: 2 }[told] ?? -1 : -1;
+    if (Q > 3) sorted = true;
+    if (swiping() && there && !sorted && !finger && !going && own > 6600 && scenes[sceneAt(Y)]?.name === 'chaos') { sorted = true; play(sceneAt(Y) + 1); }
     const st = Q < .04 ? 0 : Q < 3.95 ? 1 : 2; specBox.style.opacity = chaos; wheelBox.style.opacity = there ? 1 : 0;
     const key = `${st} ${Q >= 4}`;
     if (key !== lastSort) { lastSort = key; wheel.forEach((w, i) => w.classList.toggle('on', i === st)); stage.classList.toggle('sorting', st === 1); calm.classList.toggle('on', st > 0); calm.classList.toggle('set', st === 2); }
@@ -550,9 +567,10 @@ function showCan(i) {
   if (i === canAt) return; const was = films[canAt]; canAt = i;
   load(i); load(i + 1);
   canItems.forEach((li, n) => { li.classList.toggle('on', n === i); $('button', li).setAttribute('aria-expanded', n === i); });
-  canDots.forEach((d, n) => d.classList.toggle('on', n <= i)); canHold.classList.toggle('first', i === 0);
+  canDots.forEach((d, n) => d.classList.toggle('on', n <= i)); canHold.classList.toggle('first', i === 0); canHold.classList.toggle('reel', swiping());
   $('#canN').textContent = `${i + 1} von ${CAN.length}`; $('#canGesture').textContent = CAN[i][3];
   canScreen.classList.toggle('night', CAN[i][0] === 'lock' || CAN[i][0] === 'rituals');
+  if (swiping()) return;                     // there they slide (swipe.js)
   if (was) setTimeout(() => { if (was !== films[canAt]) was.pause(); }, 450);
   films.forEach((v, n) => v.classList.toggle('on', n === i));
   const v = films[i]; try { v.currentTime = 0; } catch {}
@@ -570,8 +588,8 @@ let holdH = 0, canFree = 0, camY = 0;
  * far it is moved up to have [center] (of 852) in the middle of [free] pixels. */
 const camera = (h, free, center) => (h <= free ? (h - free) / 2 : clamp(center / 852 * h - free / 2, 0, h - free + 12));
 function drawCan(vh, t, dt) {
-  const p = placeOf(can), top = p.top - scrollY, bottom = top + p.h;
-  if (top > vh * 1.5 || bottom < -vh * .5) { if (canAt >= 0 && !films[canAt].paused) films[canAt].pause(); return; }
+  const p = placeOf(can), top = p.top - Y, bottom = top + p.h;
+  if (top > vh * 1.5 || bottom < -vh * .5) { if (canAt >= 0 && !films[canAt].paused) films[canAt].pause(); reels.forEach((n) => films[n].pause()); return; }
   // It comes in with its back to you and turns round.
   const come = STILL ? 1 : easeIO(clamp((vh * .92 - top) / (vh * .92)));
   if (top < vh * 1.05 && bottom > -40) {
@@ -585,7 +603,7 @@ function drawCan(vh, t, dt) {
     pose(canPhone, t, dt, { top: at - camY, move: small ? `translateY(${-camY.toFixed(1)}px)` : '', rx: (small ? 1 : 3) + 9 * (1 - come), ry: small ? -5 : -13, rz: small ? 0 : -1, turn: -178 * (1 - come), hold: come });
   }
   if (top > vh * .8) return load(0);
-  showCan(Math.min(CAN.length - 1, Math.floor(clamp(-top / (p.h - holdH)) * CAN.length)));
+  const s = along(clamp(-top / (p.h - holdH)), CAN.length); showCan(stepOf(s, CAN.length)); if (swiping()) reel(s);
   const v = films[canAt];
   if (v.paused && !STILL && top < vh * .6 && bottom > vh * .4 && !v.dataset.held) v.play().catch(() => { v.dataset.held = 1; });
   if (v.duration) canTimes[canAt].style.transform = `scaleX(${v.currentTime / v.duration})`;

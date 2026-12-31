@@ -17,7 +17,7 @@ const half = (i) => { const m = 16 * 60 + i * 30; return `${(m / 60) | 0}${m % 6
 const evening = () => [EVENINGS[my.evening], 'Wäsche waschen', EVENING_SAYS[TONES[my.tone][1]], 'laundry-3'];
 const looks = () => LOOKS2[my.look][1], calendarPic = () => `own-${looks()}-${COLORS[my.work][1]}`, tasksPic = () => `own-${looks()}-${my.needs.join('')}`;
 
-let ringing = [], picture = null, ownCenter = 0, ownY = 0, ownTop = 0, quizH = 0, step = 0, shownOnce = false;
+let ringing = [], picture = null, ownCenter = 0, ownY = 0, ownTop = 0, ownSlide = 0, quizH = 0, step = 0, shownOnce = false;
 /** Notifications coming in, one after the other; [tight]: many, a line each. */
 function ringUp(rows, tight = false, at = rows[0]?.[0] ?? '8:00') {
   ringing.forEach(clearTimeout); ringing = []; picture = null; ownCenter = 0;
@@ -69,13 +69,15 @@ const QUESTIONS = [
 $('#qBar').innerHTML = QUESTIONS.slice(0, -1).map((s, i) => `<button aria-label="Frage ${i + 1}: ${s.q}"><i><b></b></i></button>`).join('');
 const qFill = $$('#qBar b'), qAt = [];
 function writeStep() {
-  const s = QUESTIONS[step]; picks.classList.toggle('row', !!s.row); picks.innerHTML = s.html(); qHint.textContent = s.hint(); ownTop = ownShow.offsetTop;
+  const s = QUESTIONS[step]; picks.classList.toggle('row', !!s.row); picks.innerHTML = s.html(); qHint.textContent = s.hint();
+  // Answers of another height move the phone below them: it glides there.
+  const was = ownTop; ownTop = ownShow.offsetTop; if (shownOnce && swiping()) ownSlide += was - ownTop;
 }
 function ask(to) {
   const down = Math.sign(to - step), s = QUESTIONS[step = to];
   qBox.classList.toggle('done', step === QUESTIONS.length - 1); $('#qText').textContent = s.q; writeStep(); s.show(); s.warm && warm(s.warm());
   // It comes in from where you are scrolling to.
-  if (!STILL && down) qBox.animate([{ transform: `translateY(${down * 52}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
+  if (!STILL && down && !swiping()) qBox.animate([{ transform: `translateY(${down * 52}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 620, easing: 'cubic-bezier(.16,1,.3,1)' });
 }
 picks.addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return; const s = QUESTIONS[step], i = +b.dataset.i, place = [...$$('button', picks)].indexOf(b); s.pick(i); writeStep(); s.show();
@@ -83,7 +85,7 @@ picks.addEventListener('click', (e) => {
   if (!STILL) (again.closest('.dial') ? $('b', picks) : again).animate([{ transform: 'scale(.94)' }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.2,1.6,.4,1)' });
 });
 // A piece of the bar leads to its question, for whoever doesn't want to scroll.
-$$('#qBar button').forEach((b, i) => b.addEventListener('click', () => { const p = placeOf(own); scrollTo({ top: p.top + (i + .3) / QUESTIONS.length * (p.h - quizH), behavior: 'instant' }); }));
+$$('#qBar button').forEach((b, i) => b.addEventListener('click', () => { const p = placeOf(own); scrollTo({ top: p.top + (swiping() ? i / (QUESTIONS.length - 1) : (i + .3) / QUESTIONS.length) * (p.h - quizH), behavior: 'instant' }); }));
 document.documentElement.style.setProperty('--arts', `url(${new URL(film('arts', 'webp'), location.href)})`);
 writeStep();                                    // rings once it is in sight
 
@@ -170,7 +172,7 @@ function placeRing() {
 function putIn(ms) { mine.inside = true; mine.held = null; if (STILL) { mine.home = 1; mine.closed = -1; } else mine.closed = 0; pieceB.setAttribute('aria-label', 'Dein Stück wieder herausnehmen'); }
 function takeOut() { mine.inside = false; mine.closed = 0; pieceB.setAttribute('aria-label', 'Dein Stück einsetzen'); }
 function drawRing(t, ms, vh, dt) {
-  const place = placeOf(withS), b = { top: place.top - scrollY, left: place.left }; if (b.top > vh * .98 || b.top + place.h < 0 || !mark.L) return;
+  const place = placeOf(withS), b = { top: place.top - Y, left: place.left }; if (b.top > vh * .98 || b.top + place.h < 0 || !mark.L) return;
   const { w, h } = mark; ringP.size(w, h); ringP.clear();
   const L = mark.L, k = L / 1024, n = Math.min(2, dt), come = STILL ? 1 : easeOut(clamp((vh * .98 - b.top) / (vh * .9)));
   let hx = 0, hy = 0; if (hand && !STILL && hand.y < innerHeight) { hx = clamp((hand.x - b.left - mark.x) / w, -1, 1); hy = clamp((hand.y - b.top - mark.y) / vh, -1, 1); }
@@ -235,7 +237,7 @@ votes.forEach((v, i) => v.addEventListener('click', () => {
 
 // ---- who is behind it: dots come out of the line between the sections and fly
 // together into his portrait while you scroll, then it stands still. What he did comes out from behind his head and stays readable ----
-const me = $('.me'), faceC = $('#face'), path = $$('#path li'), pathBar = $$('#pathBar i');
+const me = $('.me'), faceC = $('#face'), path = $$('#path li'), pathBox = $('#path'), pathBar = $$('#pathBar i');
 let DOTS = [];
 /** The portrait in N x N dots: fewer where he is small, so they stay dots. Each
  * also has a place on the line above (l), one around him that it flies past (as an
@@ -276,13 +278,14 @@ function placeFace() {
 }
 let meAt = -1, together = 0, flow = 0;
 function drawMe(vh, dt, ms) {
-  const place = placeOf(me), top = place.top - scrollY, gather = vh * .45;      // so much of the scrolling belongs to him (.me in site.css)
+  const place = placeOf(me), top = place.top - Y, gather = vh * .45;      // so much of the scrolling belongs to him (.me in site.css)
   if (top > vh || top + place.h < 0) { cover.drawn = -1; flow = 0; together = STILL || top < 0 ? 1 : 0; return; }
   const { w, h, S, cx, cy } = cover, n = path.length; if (!w) return;
   // From the moment the line comes in; once he stands before you he finishes by himself.
   const raw = STILL ? 1 : clamp((vh * .98 - top) / (vh * .98 + gather)); flow = mix(flow, raw > .64 ? 1 / 125 : 0, 1 - Math.pow(.95, dt));
   const next = mix(together, raw, 1 - Math.pow(.91, dt)); together = STILL ? 1 : raw > .64 ? Math.min(1, Math.max(together + flow * dt, next)) : Math.abs(raw - next) < .0005 ? raw : next;
-  const T = together, i = T < .97 ? -1 : Math.min(n - 1, Math.floor(clamp((-top - gather) / (place.h - h - gather)) * n));
+  const T = together, s = along(clamp((-top - gather) / (place.h - h - gather)), n), i = T < .97 ? -1 : stepOf(s, n);
+  if (swiping()) pathBox.style.transform = `translateY(${(-(s - stepOf(s, n)) * 44).toFixed(1)}px)`;      // they give a little with the finger
   if (i !== meAt) { meAt = i; path.forEach((li, k) => { li.classList.toggle('on', k === i); li.classList.toggle('was', k < i); }); pathBar.forEach((x, k) => x.classList.toggle('on', k <= i)); }
   // He only turns after you a little, once he is there.
   if (!STILL) {
@@ -350,18 +353,20 @@ if (!STILL) {
 
 // ---- called from site.js ----
 function measureMore() {
-  placeRing(); placeFace();
+  placeRing(); placeFace(); placeScenes();
 }
 function placesMore() { quizH = quiz.offsetHeight; ownTop = ownShow.offsetTop; }
 function drawMore(t, ms, vh, dt) {
-  const p = placeOf(own), top = p.top - scrollY, small = pageW <= 860;
+  const p = placeOf(own), top = p.top - Y, small = pageW <= 860;
   if (top < vh && top + p.h > 0) {
     const f = PHONES.get(ownPhone), at = top + f.y - f.h / 2, come = STILL ? 1 : easeOut(clamp((vh - at) / (vh * .7)));
-    const q = clamp(-top / (p.h - quizH)) * QUESTIONS.length, i = Math.min(QUESTIONS.length - 1, Math.floor(q));
+    const n = QUESTIONS.length, s = along(clamp(-top / (p.h - quizH)), n), i = stepOf(s, n), q = s + (swiping() ? 1 : .5);
     if (i !== step || (!shownOnce && at < vh * .72)) { shownOnce = true; ask(i); }
+    // On a phone the question goes with the finger, and the next one comes after it.
+    if (swiping()) { const u = s - i; qBox.style.opacity = clamp(1 - Math.pow(Math.abs(u) * 2.1, 1.5)); qBox.style.transform = u ? `translateY(${(-u * 130).toFixed(1)}px)` : ''; }
     qFill.forEach((b, k) => { const v = clamp(q - k).toFixed(3); if (v !== qAt[k]) { qAt[k] = v; b.style.transform = `scaleX(${v})`; } });
-    const to = small ? camera(f.h, vh - ownTop - 18, ownCenter) : 0; ownY = STILL ? to : mix(ownY, to, 1 - Math.pow(.94, dt));
-    pose(ownPhone, t, dt, { top: stuck(own, quizH) - ownY, move: small ? `translateY(${-ownY.toFixed(1)}px)` : '', rx: (small ? 1 : 3) + 14 * (1 - come), ry: small ? -5 : -14 + 40 * (1 - come), rz: small ? 0 : 1.5 - 8 * (1 - come), hold: 1 });
+    const to = small ? camera(f.h, vh - ownTop - 18, ownCenter) : 0; ownY = STILL ? to : mix(ownY, to, 1 - Math.pow(.94, dt)); ownSlide *= Math.pow(.86, dt); if (Math.abs(ownSlide) < .1) ownSlide = 0;
+    pose(ownPhone, t, dt, { top: stuck(own, quizH) - ownY, move: small ? `translateY(${(ownSlide - ownY).toFixed(1)}px)` : '', rx: (small ? 1 : 3) + 14 * (1 - come), ry: small ? -5 : -14 + 40 * (1 - come), rz: small ? 0 : 1.5 - 8 * (1 - come), hold: 1 });
   }
   drawRing(t, ms, vh, dt); drawMe(vh, dt, ms);
 }
